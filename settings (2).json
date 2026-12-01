@@ -1,0 +1,126 @@
+{
+  "name": "AutoMine",
+  "map": "https://maps.app.goo.gl/vv55M8hyXRfUr6126",
+  "hours": {
+    "show": true,
+    "from": "08:00",
+    "to": "20:00",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "text": {
+      "ar": "يومياً من 8 صباحاً حتى 8 مساءً",
+      "he": "כל יום 08:00–20:00",
+      "en": "Daily 8 AM – 8 PM"
+    }
+  },
+  "ads": {
+    "show": true,
+    "items": [
+      {
+        "ar": "🔥 عرض خاص: خصم 20% على تبديل الزيوت والفلاتر الأصلية",
+        "he": "🔥 מבצע מיוחד: 20% הנחה על החלפת שמנים ומסננים מקוריים",
+        "en": "🔥 Special offer: 20% off original oil and filter changes"
+      }
+    ]
+  },
+  "ref": {
+    "show": false,
+    "text": {
+      "ar": "أحضر صديقاً واحصل على خصم: اكتب شرط الخصم هنا",
+      "he": "הבא חבר וקבל הנחה: כתוב כאן את התנאי",
+      "en": "Bring a friend and get a discount: write the terms here"
+    }
+  },
+  "badges": {
+    "show": false,
+    "items": [
+      [
+        "ضمان على القطع",
+        "אחריות על חלקים",
+        "Parts warranty"
+      ],
+      [
+        "ضمان على التصليح",
+        "אחריות על תיקונים",
+        "Repair warranty"
+      ],
+      [
+        "قطع جديدة ومستعملة",
+        "חלקים חדשים ומשומשים",
+        "New & used parts"
+      ],
+      [
+        "فحص بالكمبيوتر",
+        "בדיקת מחשב",
+        "Computer diagnostics"
+      ]
+    ]
+  },
+  "review": "",
+  "gc": "",
+  "stock": {
+    "show": true,
+    "items": [
+      {
+        "t": {
+          "ar": "محركات بنزين لأنواع كثيرة من السيارات",
+          "he": "מנועי בנזין לסוגי רכבים רבים",
+          "en": "Petrol engines for many car makes"
+        },
+        "price": "",
+        "img": ""
+      },
+      {
+        "t": {
+          "ar": "محركات ديزل لأنواع كثيرة من السيارات",
+          "he": "מנועי דיזל לסוגי רכבים רבים",
+          "en": "Diesel engines for many car makes"
+        },
+        "price": "",
+        "img": ""
+      },
+      {
+        "t": {
+          "ar": "نواقل حركة (جير) لأنواع كثيرة من السيارات",
+          "he": "תיבות הילוכים לסוגי רכבים רבים",
+          "en": "Gearboxes for many car makes"
+        },
+        "price": "",
+        "img": ""
+      }
+    ],
+    "img": "stock1.jpg"
+  },
+  "works": {
+    "show": false,
+    "items": [
+      {
+        "img": "w1.jpg"
+      },
+      {
+        "img": "w2.jpg"
+      }
+    ]
+  },
+  "reviews": {
+    "show": false,
+    "items": [
+      {
+        "name": "اسم الزبون",
+        "t": [
+          "اكتب رأيه هنا",
+          "כתוב כאן את דעתו",
+          "Write his review here"
+        ]
+      }
+    ]
+  },
+  "bookDays": 30
+}
