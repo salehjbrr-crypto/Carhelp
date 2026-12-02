@@ -298,6 +298,12 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 
 
 #offer{display:grid;gap:10px;margin:0 0 14px}.offer-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--sig) 55%,var(--line));border-radius:14px;box-shadow:0 6px 20px #14202b0b;overflow:hidden}.offer-image{width:86px;height:86px;flex:none;object-fit:cover;border-radius:10px;background:var(--bg)}.offer-copy{min-width:0;flex:1}.offer-copy b{display:block;font-size:16px;font-weight:800;color:var(--ink)}.offer-copy p{margin:4px 0 0;color:var(--mut);font-size:14px;line-height:1.5;white-space:pre-wrap}.offer-copy a{display:inline-flex;margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--sig);color:var(--sigink);text-decoration:none;font-size:13px;font-weight:800}
+
+/* زر الإدارة العائم */
+#adminPageBtn{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:10000;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid rgba(242,194,48,.65);border-radius:999px;background:#17232b;color:#fff;text-decoration:none;font:800 14px/1.2 Tajawal,Heebo,Tahoma,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.24);transition:transform .18s ease,box-shadow .18s ease}
+#adminPageBtn .e{font-size:18px;line-height:1}
+#adminPageBtn:active{transform:scale(.97)}
+#adminPageBtn[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -326,7 +332,6 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
     <div class="wide pills">
     <a class="opt" id="support" href="#" target="_blank" rel="noopener"><span class="e icon-e" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13.5v-2a7.5 7.5 0 0 1 15 0v2"/><path d="M4.5 12.5H7a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Zm15 0H17a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5Z"/><path d="M15 19.5c-.8 1-2 1.5-3.5 1.5H10"/></svg></span><span data-i="support"></span></a>
     <button class="opt" id="logbtn"><span class="e icon-e" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h9l3 3v14h-12a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M15.5 3.8v3h3M8 11h7M8 15h4"/><path d="m14.5 17.5 1.4 1.4 3.6-3.8"/></svg></span><span data-i="log"></span></button>
-    <a class="opt" id="adminPageBtn" href="admin.html" hidden style="text-decoration:none"><span class="e" aria-hidden="true">⚙️</span><span>صفحة الإدارة</span></a>
   </div>
   </div>
   <div class="garage-shortcuts" aria-label="أدوات إضافية">
@@ -422,6 +427,7 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 </section>
 </main>
 
+<a class="admin-floating" id="adminPageBtn" href="admin.html" hidden aria-label="صفحة الإدارة"><span class="e" aria-hidden="true">⚙️</span><span>صفحة الإدارة</span></a>
 
 <section id="s7" hidden>
   <button class="back" data-back="s1" data-i="back"></button>
