@@ -20,6 +20,46 @@
       "en": "Daily 8 AM – 8 PM"
     }
   },
+  "tips": {
+    "show": true,
+    "items": [
+      {
+        "ar": "احذر الطريق!!! السرعة تقتل والتأخير لا يقتل",
+        "he": "היזהרו בדרכים!!! המהירות הורגת, והאיחור לא",
+        "en": "Watch the road!!! Speed kills, being late doesn't"
+      },
+      {
+        "ar": "اربط حزام الأمان، فهو يحميك ويحمي أحبّاءك",
+        "he": "חגרו חגורת בטיחות, היא מגנה עליכם ועל יקיריכם",
+        "en": "Buckle up: it protects you and your loved ones"
+      },
+      {
+        "ar": "لا تستخدم الهاتف أثناء القيادة",
+        "he": "אל תשתמשו בטלפון בזמן הנהיגה",
+        "en": "Don't use your phone while driving"
+      },
+      {
+        "ar": "اترك مسافة أمان بينك وبين السيارة التي أمامك",
+        "he": "שמרו מרחק בטיחות מהרכב שלפניכם",
+        "en": "Keep a safe distance from the car ahead"
+      },
+      {
+        "ar": "افحص فرامل سيارتك وإطاراتها قبل السفر",
+        "he": "בדקו בלמים וצמיגים לפני נסיעה ארוכה",
+        "en": "Check your brakes and tires before a long trip"
+      },
+      {
+        "ar": "الصيانة الدورية توفّر عليك الكثير",
+        "he": "טיפול תקופתי חוסך לכם הרבה",
+        "en": "Regular servicing saves you a lot"
+      },
+      {
+        "ar": "السلامة أهم من الوصول مبكراً",
+        "he": "הבטיחות חשובה יותר מלהגיע מוקדם",
+        "en": "Safety matters more than arriving early"
+      }
+    ]
+  },
   "ads": {
     "show": true,
     "items": [
