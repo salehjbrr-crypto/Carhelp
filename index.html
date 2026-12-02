@@ -1063,5 +1063,44 @@ fetch('settings.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json(
   renderExtra();
 }).catch(function () {});
 </script>
+
+<!-- AutoMine owner-only admin shortcut -->
+<script>
+(function () {
+  'use strict';
+  var client = window.automineSupabase;
+  if (!client || !client.auth) return;
+
+  var ownerEmail = 'salehjbrr@gmail.com';
+  var adminLink = document.createElement('a');
+  adminLink.href = './admin.html';
+  adminLink.textContent = '⚙ لوحة الإدارة';
+  adminLink.setAttribute('aria-label', 'فتح لوحة إدارة AutoMine');
+  adminLink.hidden = true;
+  adminLink.style.cssText = [
+    'position:fixed', 'left:16px', 'bottom:16px', 'z-index:100000',
+    'padding:10px 16px', 'border-radius:14px', 'background:#172b3a',
+    'color:#fff', 'font:800 14px Tajawal,Arial,sans-serif',
+    'text-decoration:none', 'box-shadow:0 5px 20px rgba(0,0,0,.22)'
+  ].join(';');
+  document.body.appendChild(adminLink);
+
+  function updateAdminShortcut(session) {
+    var email = session && session.user && session.user.email
+      ? String(session.user.email).toLowerCase() : '';
+    adminLink.hidden = email !== ownerEmail;
+  }
+
+  client.auth.getSession().then(function (result) {
+    updateAdminShortcut(result && result.data ? result.data.session : null);
+  }).catch(function () {
+    adminLink.hidden = true;
+  });
+
+  client.auth.onAuthStateChange(function (_event, session) {
+    updateAdminShortcut(session);
+  });
+})();
+</script>
 </body>
 </html>
