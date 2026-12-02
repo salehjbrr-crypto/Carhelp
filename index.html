@@ -326,6 +326,7 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
     <div class="wide pills">
     <a class="opt" id="support" href="#" target="_blank" rel="noopener"><span class="e icon-e" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13.5v-2a7.5 7.5 0 0 1 15 0v2"/><path d="M4.5 12.5H7a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Zm15 0H17a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5Z"/><path d="M15 19.5c-.8 1-2 1.5-3.5 1.5H10"/></svg></span><span data-i="support"></span></a>
     <button class="opt" id="logbtn"><span class="e icon-e" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h9l3 3v14h-12a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M15.5 3.8v3h3M8 11h7M8 15h4"/><path d="m14.5 17.5 1.4 1.4 3.6-3.8"/></svg></span><span data-i="log"></span></button>
+    <a class="opt" id="adminPageBtn" href="admin.html" hidden style="text-decoration:none"><span class="e" aria-hidden="true">⚙️</span><span>صفحة الإدارة</span></a>
   </div>
   </div>
   <div class="garage-shortcuts" aria-label="أدوات إضافية">
@@ -432,6 +433,14 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 window.AUTOMINE_SUPABASE_URL="https://abhobuulvrzsgvinvikx.supabase.co";
 window.AUTOMINE_SUPABASE_KEY="sb_publishable_DZJIrZdY1jLo64hc8CDw6A_oxmI5LYX";
 window.automineSupabase=window.supabase&&window.supabase.createClient?window.supabase.createClient(window.AUTOMINE_SUPABASE_URL,window.AUTOMINE_SUPABASE_KEY):null;
+// زر الإدارة يظهر فقط لحساب المالك بعد تسجيل الدخول في لوحة الإدارة.
+(function(){
+  var client=window.automineSupabase, btn=document.getElementById('adminPageBtn');
+  if(!client||!btn)return;
+  function syncAdminButton(session){var u=session&&session.user;btn.hidden=!(u&&String(u.email||'').toLowerCase()==='salehjbrr@gmail.com');}
+  client.auth.getSession().then(function(r){syncAdminButton(r.data&&r.data.session);}).catch(function(){syncAdminButton(null);});
+  client.auth.onAuthStateChange(function(_event,session){syncAdminButton(session);});
+})();
 </script>
 <script>
 // رقم واتساب بصيغة دولية بدون +
@@ -1072,10 +1081,11 @@ fetch('settings.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json(
 // تحميل العروض النشطة من Supabase وعرضها لجميع الزوار
 (function loadPublicOffers(){
   var client = window.automineSupabase;
-  if (!client) return;
+  if (!client || !$('offer')) return;
+  CFG.ads = CFG.ads || [];
   client.from('offers').select('id,title,description,image_url,whatsapp_url,sort_order').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(function(result){
     if (result.error) { console.warn('AutoMine offers:', result.error.message); return; }
-    CFG.ads = result.data || [];
+    CFG.ads = Array.isArray(result.data) ? result.data : [];
     renderExtra();
   }).catch(function(error){ console.warn('AutoMine offers:', error); });
 })();
