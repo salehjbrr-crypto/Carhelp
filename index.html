@@ -296,6 +296,8 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 .garage-shortcut{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .garage-shortcut:hover,.garage-shortcut:focus-visible{border-color:var(--sig);color:var(--text);outline:none}
 
+
+#offer{display:grid;gap:10px;margin:0 0 14px}.offer-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--sig) 55%,var(--line));border-radius:14px;box-shadow:0 6px 20px #14202b0b;overflow:hidden}.offer-image{width:86px;height:86px;flex:none;object-fit:cover;border-radius:10px;background:var(--bg)}.offer-copy{min-width:0;flex:1}.offer-copy b{display:block;font-size:16px;font-weight:800;color:var(--ink)}.offer-copy p{margin:4px 0 0;color:var(--mut);font-size:14px;line-height:1.5;white-space:pre-wrap}.offer-copy a{display:inline-flex;margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--sig);color:var(--sigink);text-decoration:none;font-size:13px;font-weight:800}
 </style>
 </head>
 <body>
@@ -711,7 +713,7 @@ function showTip() {
   el.textContent = t[CODES[L]] || t.ar || '';
   el.classList.add('in');
 }
-function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;'); }
 function isOpen() {
   var h = CFG.hours;
   if (!h) return null;
@@ -726,7 +728,11 @@ function renderExtra() {
   $('tips').innerHTML = tp.length ? '<span class="tk">' + tx('tipk') + '</span><span class="tt"></span><i class="tp"></i>' : '';
   if (tp.length) { showTip(); $('tips').querySelector('.tp').addEventListener('animationiteration', function () { tipI++; showTip(); }); }
   $('offer').hidden = !CFG.ads.length;
-  $('offer').innerHTML = CFG.ads.map(function (a) { var t = a[c] || a.ar || ''; return '<div class="banner"><span class="mq" style="animation-duration:' + Math.max(10, Math.round(t.length * 0.45)) + 's">' + esc(t) + '</span></div>'; }).join('');
+  $('offer').innerHTML = CFG.ads.map(function (a) {
+    var title = a.title || a.name || a[c] || a.ar || '', desc = a.description || '', image = a.image_url || a.img || '', link = a.whatsapp_url || '';
+    var content = (image ? '<img class="offer-image" src="' + esc(image) + '" alt="" loading="lazy">' : '') + '<div class="offer-copy"><b>' + esc(title) + '</b>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + (L===0?'استفد من العرض عبر واتساب':L===1?'מימוש ההצעה בוואטסאפ':'Get this offer on WhatsApp') + '</a>' : '') + '</div>';
+    return '<article class="offer-card">' + content + '</article>';
+  }).join('');
   if (CFG.badges.length) h += '<div class="badges">' + CFG.badges.map(function (b) { return '<span>✔ ' + esc(b[L]) + '</span>'; }).join('') + '</div>';
   var st = isOpen(), info = '';
   if (CFG.name) info += '<h3>' + esc(CFG.name) + '</h3>';
@@ -1049,7 +1055,7 @@ fetch('settings.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json(
   if (j.name) CFG.name = j.name;
   if (j.map) CFG.map = j.map;
   if (j.hours) CFG.hours = j.hours.show === false ? null : j.hours;
-  CFG.ads = j.ads && j.ads.show ? (j.ads.items || []) : [];
+  // العروض تُحمّل من جدول Supabase offers ولا تُدار من settings.json.
   if (j.tips) CFG.tips = j.tips.show ? (j.tips.items || []) : [];
   CFG.ref = j.ref && j.ref.show && j.ref.text ? j.ref.text : { ar: '', he: '', en: '' };
   CFG.badges = j.badges && j.badges.show ? (j.badges.items || []) : [];
@@ -1062,44 +1068,16 @@ fetch('settings.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json(
   if (j.gc) loadGC(j.gc);
   renderExtra();
 }).catch(function () {});
-</script>
 
-<!-- AutoMine owner-only admin shortcut -->
-<script>
-(function () {
-  'use strict';
+// تحميل العروض النشطة من Supabase وعرضها لجميع الزوار
+(function loadPublicOffers(){
   var client = window.automineSupabase;
-  if (!client || !client.auth) return;
-
-  var ownerEmail = 'salehjbrr@gmail.com';
-  var adminLink = document.createElement('a');
-  adminLink.href = './admin.html';
-  adminLink.textContent = '⚙ لوحة الإدارة';
-  adminLink.setAttribute('aria-label', 'فتح لوحة إدارة AutoMine');
-  adminLink.hidden = true;
-  adminLink.style.cssText = [
-    'position:fixed', 'left:16px', 'bottom:16px', 'z-index:100000',
-    'padding:10px 16px', 'border-radius:14px', 'background:#172b3a',
-    'color:#fff', 'font:800 14px Tajawal,Arial,sans-serif',
-    'text-decoration:none', 'box-shadow:0 5px 20px rgba(0,0,0,.22)'
-  ].join(';');
-  document.body.appendChild(adminLink);
-
-  function updateAdminShortcut(session) {
-    var email = session && session.user && session.user.email
-      ? String(session.user.email).toLowerCase() : '';
-    adminLink.hidden = email !== ownerEmail;
-  }
-
-  client.auth.getSession().then(function (result) {
-    updateAdminShortcut(result && result.data ? result.data.session : null);
-  }).catch(function () {
-    adminLink.hidden = true;
-  });
-
-  client.auth.onAuthStateChange(function (_event, session) {
-    updateAdminShortcut(session);
-  });
+  if (!client) return;
+  client.from('offers').select('id,title,description,image_url,whatsapp_url,sort_order').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(function(result){
+    if (result.error) { console.warn('AutoMine offers:', result.error.message); return; }
+    CFG.ads = result.data || [];
+    renderExtra();
+  }).catch(function(error){ console.warn('AutoMine offers:', error); });
 })();
 </script>
 </body>
