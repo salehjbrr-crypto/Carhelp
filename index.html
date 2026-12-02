@@ -297,7 +297,14 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 .garage-shortcut:hover,.garage-shortcut:focus-visible{border-color:var(--sig);color:var(--text);outline:none}
 
 
-#offer{display:grid;gap:10px;margin:0 0 14px}.offer-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--sig) 55%,var(--line));border-radius:14px;box-shadow:0 6px 20px #14202b0b;overflow:hidden}.offer-image{width:86px;height:86px;flex:none;object-fit:cover;border-radius:10px;background:var(--bg)}.offer-copy{min-width:0;flex:1}.offer-copy b{display:block;font-size:16px;font-weight:800;color:var(--ink)}.offer-copy p{margin:4px 0 0;color:var(--mut);font-size:14px;line-height:1.5;white-space:pre-wrap}.offer-copy a{display:inline-flex;margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--sig);color:var(--sigink);text-decoration:none;font-size:13px;font-weight:800}
+#offer{display:block;overflow:hidden;width:100%;margin:0 0 14px;direction:ltr;mask-image:linear-gradient(to right,transparent,black 3%,black 97%,transparent)}
+.offer-track{display:flex;width:max-content;will-change:transform;animation:offerScroll 34s linear infinite}
+.offer-track:hover{animation-play-state:paused}
+.offer-group{display:flex;align-items:stretch;gap:12px;padding-right:12px}
+.offer-card{display:flex;align-items:center;gap:12px;flex:0 0 min(78vw,340px);width:min(78vw,340px);min-height:112px;padding:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--sig) 55%,var(--line));border-radius:14px;box-shadow:0 6px 20px #14202b0b;overflow:hidden;direction:rtl}
+.offer-image{width:86px;height:86px;flex:none;object-fit:cover;border-radius:10px;background:var(--bg)}
+@keyframes offerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.offer-track{animation:none}}.offer-copy{min-width:0;flex:1}.offer-copy b{display:block;font-size:16px;font-weight:800;color:var(--ink)}.offer-copy p{margin:4px 0 0;color:var(--mut);font-size:14px;line-height:1.5;white-space:pre-wrap}.offer-copy a{display:inline-flex;margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--sig);color:var(--sigink);text-decoration:none;font-size:13px;font-weight:800}
 
 /* زر الإدارة العائم */
 #adminPageBtn{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:10000;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid rgba(242,194,48,.65);border-radius:999px;background:#17232b;color:#fff;text-decoration:none;font:800 14px/1.2 Tajawal,Heebo,Tahoma,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.24);transition:transform .18s ease,box-shadow .18s ease}
@@ -743,11 +750,12 @@ function renderExtra() {
   $('tips').innerHTML = tp.length ? '<span class="tk">' + tx('tipk') + '</span><span class="tt"></span><i class="tp"></i>' : '';
   if (tp.length) { showTip(); $('tips').querySelector('.tp').addEventListener('animationiteration', function () { tipI++; showTip(); }); }
   $('offer').hidden = !CFG.ads.length;
-  $('offer').innerHTML = CFG.ads.map(function (a) {
+  var offerCards = CFG.ads.map(function (a) {
     var title = a.title || a.name || a[c] || a.ar || '', desc = a.description || '', image = a.image_url || a.img || '', link = a.whatsapp_url || '';
     var content = (image ? '<img class="offer-image" src="' + esc(image) + '" alt="" loading="lazy">' : '') + '<div class="offer-copy"><b>' + esc(title) + '</b>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + (L===0?'استفد من العرض عبر واتساب':L===1?'מימוש ההצעה בוואטסאפ':'Get this offer on WhatsApp') + '</a>' : '') + '</div>';
     return '<article class="offer-card">' + content + '</article>';
   }).join('');
+  $('offer').innerHTML = offerCards ? '<div class="offer-track"><div class="offer-group">' + offerCards + '</div><div class="offer-group" aria-hidden="true">' + offerCards + '</div></div>' : '';
   if (CFG.badges.length) h += '<div class="badges">' + CFG.badges.map(function (b) { return '<span>✔ ' + esc(b[L]) + '</span>'; }).join('') + '</div>';
   var st = isOpen(), info = '';
   if (CFG.name) info += '<h3>' + esc(CFG.name) + '</h3>';
