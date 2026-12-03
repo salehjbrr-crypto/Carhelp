@@ -327,10 +327,8 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 #adminPageBtn{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:10000;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid rgba(242,194,48,.65);border-radius:999px;background:#17232b;color:#fff;text-decoration:none;font:800 14px/1.2 Tajawal,Heebo,Tahoma,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.24);transition:transform .18s ease,box-shadow .18s ease}
 #adminPageBtn .e{font-size:18px;line-height:1}
 #adminPageBtn:active{transform:scale(.97)}
-#adminPageBtn[hidden],#staffLogoutBtn[hidden]{display:none!important}
-#staffLogoutBtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:10000;min-height:48px;padding:0 16px;border:1px solid rgba(220,80,80,.35);border-radius:999px;background:#fff;color:#9b3030;font:800 14px/1.2 Tajawal,Heebo,Tahoma,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.16);cursor:pointer}
-#staffLogoutBtn:active{transform:scale(.97)}
-@media(max-width:390px){#adminPageBtn,#staffLogoutBtn{min-height:42px;padding:0 11px;font-size:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
+#adminPageBtn[hidden]{display:none!important}
+@media(max-width:390px){#adminPageBtn,}
 
 
 /* AutoMine visual refinement: one compact fixed offers ticker */
@@ -506,7 +504,6 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 </main>
 
 <a class="admin-floating" id="adminPageBtn" href="admin.html" hidden aria-label="صفحة الإدارة"><span class="e" aria-hidden="true">⚙️</span><span>صفحة الإدارة</span></a>
-<button id="staffLogoutBtn" type="button" hidden>↪ تسجيل الخروج</button>
 
 <section id="s7" hidden>
   <button class="back" data-back="s1" data-i="back"></button>
@@ -518,14 +515,13 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 window.AUTOMINE_SUPABASE_URL="https://abhobuulvrzsgvinvikx.supabase.co";
 window.AUTOMINE_SUPABASE_KEY="sb_publishable_DZJIrZdY1jLo64hc8CDw6A_oxmI5LYX";
 window.automineSupabase=window.supabase&&window.supabase.createClient?window.supabase.createClient(window.AUTOMINE_SUPABASE_URL,window.AUTOMINE_SUPABASE_KEY):null;
-// أزرار الموظف والمالك: العودة للوحة الإدارة وتسجيل الخروج.
+// إظهار رابط لوحة الإدارة للمستخدم المسجل.
 (function(){
-  var client=window.automineSupabase, adminBtn=document.getElementById('adminPageBtn'), logoutBtn=document.getElementById('staffLogoutBtn');
-  if(!client||!adminBtn||!logoutBtn)return;
-  function syncStaffActions(session){var signedIn=!!(session&&session.user);adminBtn.hidden=!signedIn;logoutBtn.hidden=!signedIn;}
+  var client=window.automineSupabase, adminBtn=document.getElementById('adminPageBtn');
+  if(!client||!adminBtn)return;
+  function syncStaffActions(session){adminBtn.hidden=!(session&&session.user);}
   client.auth.getSession().then(function(r){syncStaffActions(r.data&&r.data.session);}).catch(function(){syncStaffActions(null);});
   client.auth.onAuthStateChange(function(_event,session){syncStaffActions(session);});
-  logoutBtn.addEventListener('click',async function(){logoutBtn.disabled=true;var result=await client.auth.signOut();logoutBtn.disabled=false;if(result.error){alert('تعذر تسجيل الخروج: '+result.error.message);return;}syncStaffActions(null);});
 })();
 </script>
 <script>
