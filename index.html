@@ -1254,8 +1254,58 @@ function hubGarage(){
  if($('garageRequestParts'))$('garageRequestParts').onclick=function(){hubStartPartsRequest();};
  if($('garageRequestRepair'))$('garageRequestRepair').onclick=function(){hubOpen('repair');};
 }
-function hubRequests(){var a=hubData('am_requests');$('hubContent').innerHTML='<div class="hub-panel"><h3>'+ht('reqHead')+'</h3><div class="hub-request-form"><h3>'+ht('trackTitle')+'</h3><p>'+ht('trackSub')+'</p><label>'+ht('orderId')+'<input id="trackCode" autocomplete="off"></label><label>'+ht('orderPhone')+'<input id="trackPhone" type="tel" autocomplete="tel"></label><button type="button" id="trackOrderBtn">'+ht('trackButton')+'</button><div id="trackResult" class="hub-request-status" hidden></div></div><h3>'+ht('recent')+'</h3><div class="hub-list">'+(a.length?a.map(function(r){return '<div class="hub-order-card"><b>'+hubEsc(r.item)+'</b> <span class="hub-chip">'+hubEsc(r.id)+'</span><p>'+hubEsc(r.car||'')+' · '+new Date(r.date).toLocaleDateString()+'</p><p>'+ht('status')+': '+hubOrderStatus(r.status)+'</p></div>'}).join(''):'<p class="hub-muted">'+ht('emptyReq')+'</p>')+'</div></div>';
- $('trackOrderBtn').onclick=async function(){var code=$('trackCode').value.trim(),phone=$('trackPhone').value.trim(),out=$('trackResult'),sb=window.automineSupabase;out.hidden=false;out.className='hub-request-status';out.textContent=ht('orderSaving');if(!sb){out.className='hub-request-status error';out.textContent=ht('orderDbMissing');return;}var r=await sb.rpc('track_customer_request',{p_request_code:code,p_phone:phone});if(r.error){out.className='hub-request-status error';out.textContent=ht('orderSaveError')+' '+r.error.message;return;}if(!r.data||!r.data.length){out.className='hub-request-status error';out.textContent=ht('trackNotFound');return;}var q=r.data[0],cached=hubData('am_requests');cached.forEach(function(x){if(String(x.id).toUpperCase()===String(q.request_code).toUpperCase())x.status=q.status;});hubSave('am_requests',cached);out.className='hub-request-status ok';out.innerHTML='<b>'+ht('trackFound')+': '+hubEsc(hubOrderStatus(q.status))+'</b><p>'+ht('orderId')+': '+hubEsc(q.request_code)+'</p><p>'+ht('orderItem')+': '+hubEsc(q.item_name)+'</p><p>'+ht('orderVehicle')+': '+hubEsc(q.car||'—')+'</p><p>'+ht('orderDate')+': '+new Date(q.created_at).toLocaleDateString(CODES[L])+'</p>';};}
+function hubRequests(){
+ var sb=window.automineSupabase;
+ function renderRequests(){
+  var a=hubData('am_requests');
+  $('hubContent').innerHTML='<div class="hub-panel"><h3>'+ht('reqHead')+'</h3><div class="hub-request-form"><h3>'+ht('trackTitle')+'</h3><p>'+ht('trackSub')+'</p><label>'+ht('orderId')+'<input id="trackCode" autocomplete="off"></label><label>'+ht('orderPhone')+'<input id="trackPhone" type="tel" autocomplete="tel"></label><button type="button" id="trackOrderBtn">'+ht('trackButton')+'</button><div id="trackResult" class="hub-request-status" hidden></div></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>'+ht('recent')+'</h3><button type="button" id="refreshMyRequests" class="hub-secondary">'+(L===0?'تحديث الحالات':L===1?'רענון מצבים':'Refresh statuses')+'</button></div><div class="hub-list" id="myRequestsList">'+(a.length?a.map(function(r){return '<div class="hub-order-card"><b>'+hubEsc(r.item)+'</b> <span class="hub-chip">'+hubEsc(r.id)+'</span><p>'+hubEsc(r.car||'')+' · '+new Date(r.date).toLocaleDateString()+'</p><p>'+ht('status')+': <strong>'+hubOrderStatus(r.status)+'</strong></p></div>'}).join(''):'<p class="hub-muted">'+ht('emptyReq')+'</p>')+'</div><p id="myRequestsSync" class="hub-muted" style="font-size:12px"></p></div>';
+  $('refreshMyRequests').onclick=refreshStatuses;
+  $('trackOrderBtn').onclick=async function(){
+   var code=$('trackCode').value.trim(),phone=$('trackPhone').value.trim(),out=$('trackResult');
+   out.hidden=false;out.className='hub-request-status';out.textContent=ht('orderSaving');
+   if(!sb){out.className='hub-request-status error';out.textContent=ht('orderDbMissing');return;}
+   try{
+    var r=await sb.rpc('track_customer_request',{p_request_code:code,p_phone:phone});
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.length){out.className='hub-request-status error';out.textContent=ht('trackNotFound');return;}
+    var q=r.data[0],cached=hubData('am_requests');
+    cached.forEach(function(x){if(String(x.id).toUpperCase()===String(q.request_code).toUpperCase())x.status=q.status;});
+    hubSave('am_requests',cached);
+    out.className='hub-request-status ok';out.innerHTML='<b>'+ht('trackFound')+': '+hubEsc(hubOrderStatus(q.status))+'</b><p>'+ht('orderId')+': '+hubEsc(q.request_code)+'</p><p>'+ht('orderItem')+': '+hubEsc(q.item_name)+'</p><p>'+ht('orderVehicle')+': '+hubEsc(q.car||'—')+'</p><p>'+ht('orderDate')+': '+new Date(q.created_at).toLocaleDateString(CODES[L])+'</p>';
+    renderRequests();
+   }catch(err){out.className='hub-request-status error';out.textContent=ht('orderSaveError')+' '+(err.message||String(err));}
+  };
+ }
+ async function refreshStatuses(){
+  var list=$('myRequestsList'),note=$('myRequestsSync');
+  if(!sb){if(note)note.textContent=ht('orderDbMissing');return;}
+  var saved=hubData('am_requests');
+  if(note)note.textContent=L===0?'جارٍ مزامنة حالات الطلبات...':L===1?'מסנכרן מצבי בקשות...':'Syncing request statuses...';
+  if(!saved.length){if(note)note.textContent='';return;}
+  var changed=false;
+  // Each request is verified using its own code and the phone number saved at submission.
+  var results=[];
+  for(var offset=0;offset<saved.length;offset+=8){
+   var batch=saved.slice(offset,offset+8);
+   var batchResults=await Promise.all(batch.map(async function(item){
+    if(!item.id||!item.phone)return null;
+    try{
+     var r=await sb.rpc('track_customer_request',{p_request_code:String(item.id),p_phone:String(item.phone)});
+     if(r.error||!r.data||!r.data.length)return null;
+     return {id:item.id,status:r.data[0].status};
+    }catch(e){return null;}
+   }));
+   results=results.concat(batchResults);
+  }
+  results.forEach(function(result){if(!result)return;saved.forEach(function(item){if(String(item.id).toUpperCase()===String(result.id).toUpperCase()&&item.status!==result.status){item.status=result.status;changed=true;}});});
+  if(changed)hubSave('am_requests',saved);
+  renderRequests();
+  var syncNote=$('myRequestsSync');
+  if(syncNote)syncNote.textContent=L===0?'تم تحديث حالات الطلبات من قاعدة البيانات':L===1?'מצבי הבקשות עודכנו ממסד הנתונים':'Request statuses synced from database';
+ }
+ renderRequests();
+ refreshStatuses();
+}
 function hubAdmin(){window.location.href='admin.html';}
 document.querySelectorAll('[data-hub]').forEach(function(b){b.addEventListener('click',function(){hubOpen(b.dataset.hub);});});
 if($('openMarket')) $('openMarket').addEventListener('click',function(){hubOpen('parts');});
