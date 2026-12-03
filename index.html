@@ -866,6 +866,13 @@ function applyLang(n) {
   if (step === "s5") buildBook();
   if (step === "s6") buildLog();
   renderRemind();
+  if (step === 's7' && HUB_VIEW) {
+    $('hubHeading').textContent = ht(({market:'partsEntry',parts:'partsEntry',repair:'repairEntry',garage:'garageHead',requests:'reqHead',admin:'adminHead'})[HUB_VIEW] || 'partsEntry');
+    if (HUB_VIEW === 'market' || HUB_VIEW === 'parts') hubMarket();
+    else if (HUB_VIEW === 'repair') hubRepair();
+    else if (HUB_VIEW === 'garage') hubGarage();
+    else if (HUB_VIEW === 'requests') hubRequests();
+  }
   if (kind && (step === "s3" || step === "s3b" || step === "s4")) buildItems();
   if (step === "s3b") buildPicks();
   if (step === "s4") result();
@@ -1099,6 +1106,7 @@ $('mlist').addEventListener('click', function (ev) {
 
 
 // ---------------- AutoMine Platform Hub ----------------
+var HUB_VIEW = 'market';
 var HUB = {
   partsEntry:['سوق قطع الغيار','שוק חלקי חילוף','Spare Parts Market'],
   partsSub:['تصفح القطع المتاحة واختر ما يناسب سيارتك','עיין בחלקים הזמינים ובחר מה שמתאים לרכב שלך','Browse available parts and choose what fits your car'],
@@ -1143,6 +1151,7 @@ function hubData(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e
 function hubSave(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('تعذر الحفظ في المتصفح')}}
 function hubEsc(v){return esc(String(v||'')).replace(/\"/g,'&quot;').replace(/'/g,'&#39;')}
 function hubOpen(which){
+  HUB_VIEW = which;
   $('hubHeading').textContent=ht(({market:'partsEntry',parts:'partsEntry',repair:'repairEntry',garage:'garageHead',requests:'reqHead',admin:'adminHead'})[which]||'partsEntry');
   if(which==='market'||which==='parts') hubMarket(); else if(which==='repair') hubRepair(); else if(which==='garage') hubGarage(); else if(which==='requests') hubRequests(); else if(which==='admin'){window.location.href='admin.html';}
   show('s7');
@@ -1203,12 +1212,12 @@ function renderSupabaseMarket(stock){
  }).join('');
  var categories=[{id:'all',label:ht('allParts')},{id:'available',label:ht('availableNow')},{id:'new',label:ht('newArrivals')}].concat(MARKET_CATEGORIES.map(function(c){return {id:c.id,label:c.t[L]};}));
  var dynamic=[];stock.forEach(function(it){var c=String(it.category||'').trim();if(c&&!MARKET_CATEGORIES.some(function(mc){return marketCategoryMatch(it,mc);})&&!dynamic.some(function(x){return marketNorm(x)===marketNorm(c);}))dynamic.push(c);});
- dynamic.forEach(function(c){categories.push({id:'dynamic:'+c,label:c});});
+ dynamic.forEach(function(c){var match=MARKET_CATEGORIES.filter(function(mc){return marketNorm(c)===marketNorm(mc.t[0])||marketNorm(c)===marketNorm(mc.t[1])||marketNorm(c)===marketNorm(mc.t[2]);})[0];categories.push({id:'dynamic:'+c,label:match?match.t[L]:c});});
  $('hubContent').innerHTML='<div class="hub-market-toolbar"><input id="hubPartSearch" type="search" placeholder="'+ht('marketSearch')+'" aria-label="'+ht('marketSearch')+'"><div class="hub-market-filters">'+categories.map(function(c,i){return '<button type="button" class="hub-filter-chip '+(i===0?'active':'')+'" data-part-filter="'+hubEsc(c.id)+'">'+hubEsc(c.label)+'</button>';}).join('')+'</div></div><div class="hub-market-heading"><div><h3>'+ht('availableNow')+'</h3><p>'+marketText('marketHint')+'</p></div><span class="hub-count">'+stock.length+' '+marketText('piece')+'</span></div>'+(cards?'<div class="hub-product-grid" id="hubProductGrid">'+cards+'</div><div class="hub-empty-market" id="hubMarketNoMatch" hidden>'+marketText('emptyTitle')+'</div>':'<div class="hub-empty-market"><div>🛒</div><b>'+marketText('stockEmpty')+'</b><p>'+marketText('emptySub')+'</p></div>')+'<div class="hub-market-secondary"><span>'+ht('notFound')+'</span><button type="button" id="hubSpecialPart">'+marketText('special')+'</button></div>';
  var active='all';function filter(){var q=($('hubPartSearch').value||'').trim().toLowerCase();document.querySelectorAll('[data-product-card]').forEach(function(card,i){var it=stock[i],okCat=active==='all'||(active==='available'?card.dataset.available==='1':active==='new'?card.dataset.new==='1':active.indexOf('dynamic:')===0?marketNorm(card.dataset.category)===marketNorm(active.slice(8)):MARKET_CATEGORIES.some(function(mc){return mc.id===active&&marketCategoryMatch(it,mc);}));var okText=!q||card.dataset.search.indexOf(q)>-1;card.hidden=!(okCat&&okText);});var noMatch=$('hubMarketNoMatch');if(noMatch)noMatch.hidden=Array.prototype.some.call(document.querySelectorAll('[data-product-card]'),function(card){return !card.hidden;});}
  $('hubPartSearch').addEventListener('input',filter);document.querySelectorAll('[data-part-filter]').forEach(function(b){b.addEventListener('click',function(){active=b.dataset.partFilter;document.querySelectorAll('[data-part-filter]').forEach(function(x){x.classList.toggle('active',x===b);});filter();});});
  document.querySelectorAll('[data-product-order]').forEach(function(b){b.addEventListener('click',function(){var it=stock[+b.dataset.productOrder];hubWhatsApp((L===0?'طلب قطعة من سوق AutoMine\nالقطعة: ':L===1?'בקשת חלק משוק AutoMine\nהחלק: ':'Spare part request from AutoMine market\nPart: ')+it.name+(it.price?(L===0?'\nالسعر المعروض: ':L===1?'\nמחיר מוצג: ':'\nListed price: ')+it.price:'')+(L===0?'\nالحالة: ':L===1?'\nמצב: ':'\nCondition: ')+marketCondition(it.condition)+(L===0?'\nيرجى تأكيد التوفر والتفاصيل.':L===1?'\nנא לאשר זמינות ופרטים.':'\nPlease confirm availability and details.'));});});
- $('hubSpecialPart').addEventListener('click',function(){hubWhatsApp('مرحباً، أبحث عن قطعة غير موجودة في السوق. أرجو مساعدتي في توفيرها.');});
+ $('hubSpecialPart').addEventListener('click',function(){hubWhatsApp(L===0?'مرحباً، أبحث عن قطعة غير موجودة في السوق. أرجو مساعدتي في توفيرها.':L===1?'שלום, אני מחפש חלק שאינו מופיע בשוק. אשמח לעזרה באיתורו.':'Hello, I am looking for a part that is not listed in the market. Please help me find it.');});
 }
 function hubRepair(){
  var services=[['🔧','serviceMechanical'],['⚡','serviceElectrical'],['🛢️','serviceOil'],['🛑','serviceBrakes'],['🛞','serviceTires'],['❄️','serviceAC'],['🚘','serviceBody'],['🚛','serviceTow'],['🧰','serviceGeneral']];
