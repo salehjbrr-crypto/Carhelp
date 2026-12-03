@@ -1153,6 +1153,20 @@ function hubWhatsApp(message){
  var url='https://wa.me/'+PHONE+'?text='+encodeURIComponent(message);
  window.open(url,'_blank','noopener');
 }
+function hubStartPartsRequest(){
+ var cars=hubData('am_cars'),active=activeGarageCarId(),car=cars.filter(function(c){return String(c.id)===String(active);})[0]||cars[0];
+ kind='parts';sel=-1;picked={};cond='new';activeRequestId='';
+ buildBrands();
+ if(car){
+  var name=String(car.car||'').trim(),brandIndex=-1;
+  BRANDS.some(function(b,i){if(b.some(function(n){return n&&name.toLowerCase().indexOf(n.toLowerCase())===0;})){brandIndex=i;return true;}return false;});
+  $('brand').value=brandIndex>=0?String(brandIndex):'';
+  var model=name;if(brandIndex>=0){var brandName=BRANDS[brandIndex].filter(Boolean).sort(function(a,b){return b.length-a.length;}).find(function(n){return name.toLowerCase().indexOf(n.toLowerCase())===0;});if(brandName)model=name.slice(brandName.length).trim();}
+  $('model').value=model;$('year').value=car.year||'';$('customerName').value=car.owner||'';
+ }
+ $('s2').querySelector('[data-back]').dataset.back='s7';
+ check();show('s2');
+}
 function hubMarket(){
  var sb=window.automineSupabase;
  $('hubContent').innerHTML='<div class="hub-empty-market"><div>⏳</div><b>جارٍ تحميل السوق...</b><p>نحضر المنتجات المتاحة الآن.</p></div>';
@@ -1204,7 +1218,7 @@ function hubGarage(){
  $('hubContent').querySelectorAll('[data-garage-edit]').forEach(function(b){b.onclick=function(){var c=cars.filter(function(x){return String(x.id)===String(b.dataset.garageEdit);})[0];if(c)openForm(c);};});
  $('hubContent').querySelectorAll('[data-garage-delete]').forEach(function(b){b.onclick=function(){if(!confirm(ht('garageDeleteAsk')))return;var c=cars.filter(function(x){return String(x.id)===String(b.dataset.garageDelete);})[0];cars=cars.filter(function(x){return String(x.id)!==String(b.dataset.garageDelete);});hubSave('am_cars',cars);if(c&&String(activeGarageCarId())===String(c.id)){localStorage.removeItem('am_active_car');if(cars.length)localStorage.setItem('am_active_car',cars[0].id);}hubGarage();};});
  if($('garageOpenLog'))$('garageOpenLog').onclick=function(){var c=activeGarageCarId();var car=cars.filter(function(x){return String(x.id)===String(c);})[0],km=car&&(localStorage.getItem('am_current_km_'+car.id)||car.km);if(km)localStorage.setItem('mcurrent',km);else localStorage.removeItem('mcurrent');$('s6').querySelector('[data-back]').dataset.back='s7';$('mcurrent').value=km||'';buildLog();show('s6');};
- if($('garageRequestParts'))$('garageRequestParts').onclick=function(){hubWhatsApp('أرغب بطلب قطع غيار للسيارة المسجلة في مرآبي.');};
+ if($('garageRequestParts'))$('garageRequestParts').onclick=function(){hubStartPartsRequest();};
  if($('garageRequestRepair'))$('garageRequestRepair').onclick=function(){hubOpen('repair');};
 }
 function hubRequests(){var a=hubData('am_requests');$('hubContent').innerHTML='<div class="hub-panel"><h3>'+ht('reqHead')+'</h3><p class="hub-muted">'+ht('localOnly')+'</p><div class="hub-list">'+(a.length?a.map(function(r){return '<div class="hub-item"><b>'+hubEsc(r.item)+'</b> <span class="hub-chip">'+hubEsc(r.id)+'</span><p>'+hubEsc(r.type)+' · '+hubEsc(r.car)+' · '+new Date(r.date).toLocaleDateString()+'</p><p>'+hubEsc(r.city)+' · '+hubEsc(r.phone)+'</p><p>'+ht('status')+': '+ht(r.status)+'</p></div>'}).join(''):'<p class="hub-muted">'+ht('emptyReq')+'</p>')+'</div></div>'}
