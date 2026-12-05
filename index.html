@@ -335,7 +335,7 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 #providerPortalBtn[hidden]{display:none!important}
 @media(max-width:390px){#providerPortalBtn{min-height:44px;padding:0 11px;font-size:12px}}
 
-@media(max-width:390px){#adminPageBtn,#providerPortalBtn{min-height:42px;padding:0 9px;font-size:11px;gap:5px}}
+@media(max-width:390px){#adminPageBtn,}
 
 
 /* AutoMine visual refinement: one compact fixed offers ticker */
@@ -386,6 +386,15 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 a.opt{text-decoration:none;color:var(--ink)}
 .tow-entry{border-color:color-mix(in srgb,var(--sig) 62%,var(--line));background:linear-gradient(120deg,var(--card),color-mix(in srgb,var(--sig) 13%,var(--card)))}
 .tow-entry .e{color:var(--green)}
+
+/* Compact partner/staff access links at the bottom of the home screen */
+.partner-access-divider{height:1px;width:100%;margin:16px 0 10px;background:linear-gradient(90deg,transparent,var(--line) 12%,var(--line) 88%,transparent)}
+.partner-access{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:0 0 4px}
+.partner-access a{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);text-decoration:none;font-size:12px;font-weight:700;line-height:1.35;box-shadow:0 2px 8px rgba(20,35,48,.035);transition:border-color .18s,color .18s,transform .18s}
+.partner-access a span{font-size:13px}
+.partner-access a:hover,.partner-access a:focus-visible{border-color:var(--sig);color:var(--ink);outline:none}
+.partner-access a:active{transform:scale(.97)}
+@media(max-width:360px){.partner-access{gap:6px}.partner-access a{font-size:11px;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -427,6 +436,11 @@ a.opt{text-decoration:none;color:var(--ink)}
     <div id="qrbox"></div>
     <div class="qrt"><h3 data-i="qrh"></h3><p data-i="qrp"></p><button class="share" id="qrdl" data-i="qrdl"></button></div>
   </div>
+  <div class="partner-access-divider" role="separator" aria-hidden="true"></div>
+  <nav class="partner-access" aria-label="دخول الموظفين والشركاء">
+    <a id="adminPageBtn" href="admin.html"><span aria-hidden="true">⚙️</span> دخول الموظفين والإدارة</a>
+    <a id="providerPortalBtn" href="tow.html?provider=1"><span aria-hidden="true">🚛</span> دخول أصحاب الجرارات</a>
+  </nav>
 </section>
 
 <section id="s2" hidden>
@@ -452,7 +466,6 @@ a.opt{text-decoration:none;color:var(--ink)}
     <button data-cond="new" data-i="cnew"></button>
     <button data-cond="used" data-i="cused"></button>
   </div>
-  <div class="list" id="towwrap" hidden style="margin-bottom:10px"><a class="opt wide tow-entry" href="tow.html"><span class="e">📍</span><span data-i="nearbyTow"></span></a></div>
   <div class="list" id="items"></div>
 </section>
 
@@ -489,6 +502,7 @@ a.opt{text-decoration:none;color:var(--ink)}
 <section id="s3b" hidden>
   <button class="back" data-back="s3" data-i="back"></button>
   <h2 id="q3b"></h2>
+  <div class="list" id="towmap-choice" hidden style="margin-bottom:10px"><a class="opt wide tow-entry" href="tow.html"><span class="e">📍</span><span data-i="nearbyTow"></span></a></div>
   <div class="list" id="picks"></div>
   <label for="note" data-i="notel"></label>
   <textarea id="note" rows="3" data-ph="noteph"></textarea>
@@ -514,9 +528,6 @@ a.opt{text-decoration:none;color:var(--ink)}
 </section>
 </main>
 
-<a class="admin-floating" id="adminPageBtn" href="admin.html" aria-label="دخول الإدارة والموظفين"><span class="e" aria-hidden="true">⚙️</span><span>دخول الإدارة والموظفين</span></a>
-<a class="admin-floating" id="providerPortalBtn" href="tow.html?provider=1" aria-label="دخول أصحاب الجرارات"><span class="e" aria-hidden="true">🚛</span><span>دخول أصحاب الجرارات</span></a>
-
 <section id="s7" hidden>
   <button class="back" data-back="s1" data-i="back"></button>
   <h2 id="hubHeading">منصة AutoMine</h2>
@@ -527,7 +538,8 @@ a.opt{text-decoration:none;color:var(--ink)}
 window.AUTOMINE_SUPABASE_URL="https://abhobuulvrzsgvinvikx.supabase.co";
 window.AUTOMINE_SUPABASE_KEY="sb_publishable_DZJIrZdY1jLo64hc8CDw6A_oxmI5LYX";
 window.automineSupabase=window.supabase&&window.supabase.createClient?window.supabase.createClient(window.AUTOMINE_SUPABASE_URL,window.AUTOMINE_SUPABASE_KEY):null;
-// نقاط الدخول ظاهرة دائماً؛ الصفحات نفسها تتحقق من صلاحيات الحساب قبل عرض أي بيانات أو أدوات إدارية.
+// روابط دخول الموظفين وأصحاب الجرارات ظاهرة في أسفل الصفحة الرئيسية.
+// الوصول الفعلي إلى الصفحات والبيانات يظل خاضعاً للمصادقة والصلاحيات داخل كل بوابة.
 </script>
 <script>
 // رقم واتساب بصيغة دولية بدون +
@@ -760,7 +772,6 @@ function buildBrands() {
 function buildItems() {
   $("q3").textContent = tx("q_" + kind);
   $("cond").hidden = kind !== "parts";
-  $("towwrap").hidden = kind !== "service";
   document.querySelectorAll("[data-cond]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cond === cond)); });
   $("items").innerHTML = "";
   D[kind].forEach(function (it, i) {
@@ -773,6 +784,7 @@ function buildItems() {
 }
 function buildPicks() {
   var it = D[kind][sel];
+  $("towmap-choice").hidden = !(kind === "service" && sel === 0);
   $("q3b").textContent = it.o ? tx("otherh") : it.t[L] + ": " + tx("pickh");
   $("picks").innerHTML = "";
   it.l[L].forEach(function (name, j) {
