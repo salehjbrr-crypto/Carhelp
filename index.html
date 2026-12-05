@@ -395,6 +395,14 @@ a.opt{text-decoration:none;color:var(--ink)}
 .partner-access a:hover,.partner-access a:focus-visible{border-color:var(--sig);color:var(--ink);outline:none}
 .partner-access a:active{transform:scale(.97)}
 @media(max-width:360px){.partner-access{gap:6px}.partner-access a{font-size:11px;padding:6px 8px}}
+
+/* Final layout fix: partner links stay in normal document flow below QR. */
+.partner-access-divider{display:block!important;position:static!important;clear:both!important;margin:18px auto 12px!important;width:min(100%,420px)!important;height:1px!important}
+.partner-access{position:static!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:100%!important;max-width:420px!important;margin:0 auto!important;padding:0 12px 12px!important;box-sizing:border-box!important}
+.partner-access a,#adminPageBtn,#providerPortalBtn{position:static!important;inset:auto!important;float:none!important;transform:none;display:flex!important;box-sizing:border-box!important;width:min(100%,280px)!important;min-width:0!important;max-width:280px!important;min-height:36px!important;height:auto!important;margin:0 auto!important;padding:8px 12px!important;justify-content:center!important;align-items:center!important;gap:7px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--card)!important;color:var(--mut)!important;font:700 12px/1.4 Tajawal,Heebo,Tahoma,sans-serif!important;text-align:center!important;text-decoration:none!important;white-space:normal!important;box-shadow:0 2px 8px rgba(20,35,48,.05)!important;z-index:auto!important}
+#adminPageBtn:hover,#providerPortalBtn:hover{border-color:var(--sig)!important;color:var(--ink)!important}
+#adminPageBtn[hidden],#providerPortalBtn[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
