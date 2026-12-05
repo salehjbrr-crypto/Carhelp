@@ -1309,8 +1309,10 @@ fetch('settings.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json(
   if (j.tips) CFG.tips = j.tips.show ? (j.tips.items || []) : [];
   CFG.ref = j.ref && j.ref.show && j.ref.text ? j.ref.text : { ar: '', he: '', en: '' };
   CFG.badges = j.badges && j.badges.show ? (j.badges.items || []) : [];
-  CFG.stock = j.stock && j.stock.show ? (j.stock.items || []) : [];
-  CFG.stockImg = j.stock && j.stock.show && j.stock.img ? j.stock.img : '';
+  if (!CFG.stockFromDb) {
+    CFG.stock = j.stock && j.stock.show ? (j.stock.items || []) : [];
+    CFG.stockImg = j.stock && j.stock.show && j.stock.img ? j.stock.img : '';
+  }
   CFG.works = j.works && j.works.show ? (j.works.items || []) : [];
   CFG.reviews = j.reviews && j.reviews.show ? (j.reviews.items || []) : [];
   if (j.review) CFG.review = j.review;
@@ -1318,6 +1320,20 @@ fetch('settings.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json(
   if (j.gc) loadGC(j.gc);
   renderExtra();
 }).catch(function () {});
+
+// مربع «وصل حديثاً والمتوفر الآن»: يُدار من لوحة الإدارة (جدول site_blocks)، وإن لم يوجد يُستخدم ما في settings.json
+(function loadStockBlock(){
+  var client = window.automineSupabase;
+  if (!client) return;
+  client.from('site_blocks').select('data').eq('key','stock').maybeSingle().then(function(r){
+    if (r.error || !r.data || !r.data.data) return;
+    var d = r.data.data;
+    CFG.stockFromDb = true;
+    CFG.stock = d.show === false ? [] : (Array.isArray(d.items) ? d.items : []);
+    CFG.stockImg = d.show === false ? '' : (d.img || '');
+    renderExtra();
+  }).catch(function(){});
+})();
 
 // تحميل العروض النشطة من Supabase وعرضها لجميع الزوار
 (function loadPublicOffers(){
