@@ -376,6 +376,9 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 @media(max-width:350px){#s6 .row{grid-template-columns:1fr;gap:10px}#s6 .mact{grid-template-columns:1fr}#s6 .sm{min-height:42px}}
 @media(min-width:560px){#offer{height:62px;min-height:62px}.offer-item{font-size:14px}}
 
+a.opt{text-decoration:none;color:var(--ink)}
+.tow-entry{border-color:color-mix(in srgb,var(--sig) 62%,var(--line));background:linear-gradient(120deg,var(--card),color-mix(in srgb,var(--sig) 13%,var(--card)))}
+.tow-entry .e{color:var(--green)}
 </style>
 </head>
 <body>
@@ -399,6 +402,7 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
     <button class="opt" data-kind="parts"><span class="e">⚙️</span><span data-i="parts"></span></button>
     <button class="opt" data-kind="repair"><span class="e">🔧</span><span data-i="repair"></span></button>
     <button class="opt wide" data-kind="service"><span class="e">🚛</span><span data-i="service"></span></button>
+  <a class="opt wide tow-entry" href="tow.html"><span class="e">📍</span><span data-i="nearbyTow"></span></a>
     <button class="opt" data-kind="lights"><span class="e">💡</span><span data-i="lights"></span></button>
     <button class="opt" id="bookbtn"><span class="e">📅</span><span data-i="book"></span></button>
     <div class="wide pills">
@@ -570,6 +574,7 @@ var S = {
   next:["التالي","הבא","Next"],
   cnew:["جديد","חדש","New"],
   service:["نقل السيارة (جرار)","גרירת רכב","Car towing"],
+  nearbyTow:["جرارات الإنقاذ القريبة","גררים קרובים לחילוץ","Nearby tow trucks"],
   support:["الدعم الفني (تواصل مباشر)","תמיכה טכנית (קשר ישיר)","Technical support (direct chat)"],
   m_support:["مرحباً، أحتاج إلى دعم فني بخصوص سيارتي.","שלום, אני צריך תמיכה טכנית לגבי הרכב שלי.","Hello, I need technical support for my car."],
   q_service:["أي خدمة تريد؟","איזה שירות אתה צריך?","Which service do you need?"],
