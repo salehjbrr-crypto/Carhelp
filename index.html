@@ -335,7 +335,7 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 #providerPortalBtn[hidden]{display:none!important}
 @media(max-width:390px){#providerPortalBtn{min-height:44px;padding:0 11px;font-size:12px}}
 
-@media(max-width:390px){#adminPageBtn,}
+@media(max-width:390px){#adminPageBtn,#providerPortalBtn{min-height:42px;padding:0 9px;font-size:11px;gap:5px}}
 
 
 /* AutoMine visual refinement: one compact fixed offers ticker */
@@ -514,8 +514,8 @@ a.opt{text-decoration:none;color:var(--ink)}
 </section>
 </main>
 
-<a class="admin-floating" id="adminPageBtn" href="admin.html" hidden aria-label="صفحة الإدارة"><span class="e" aria-hidden="true">⚙️</span><span>صفحة الإدارة</span></a>
-<a class="admin-floating" id="providerPortalBtn" href="tow.html?provider=1" hidden aria-label="بوابة صاحب الجرار"><span class="e" aria-hidden="true">🚛</span><span>بوابة صاحب الجرار</span></a>
+<a class="admin-floating" id="adminPageBtn" href="admin.html" aria-label="دخول الإدارة والموظفين"><span class="e" aria-hidden="true">⚙️</span><span>دخول الإدارة والموظفين</span></a>
+<a class="admin-floating" id="providerPortalBtn" href="tow.html?provider=1" aria-label="دخول أصحاب الجرارات"><span class="e" aria-hidden="true">🚛</span><span>دخول أصحاب الجرارات</span></a>
 
 <section id="s7" hidden>
   <button class="back" data-back="s1" data-i="back"></button>
@@ -527,45 +527,7 @@ a.opt{text-decoration:none;color:var(--ink)}
 window.AUTOMINE_SUPABASE_URL="https://abhobuulvrzsgvinvikx.supabase.co";
 window.AUTOMINE_SUPABASE_KEY="sb_publishable_DZJIrZdY1jLo64hc8CDw6A_oxmI5LYX";
 window.automineSupabase=window.supabase&&window.supabase.createClient?window.supabase.createClient(window.AUTOMINE_SUPABASE_URL,window.AUTOMINE_SUPABASE_KEY):null;
-// إظهار رابط لوحة الإدارة للمستخدم المسجل.
-(function(){
-  var client=window.automineSupabase, adminBtn=document.getElementById('adminPageBtn');
-  if(!client||!adminBtn)return;
-  var checkNumber=0;
-  async function syncStaffActions(session){
-    var check=++checkNumber;
-    adminBtn.hidden=true;
-    var providerBtn=document.getElementById('providerPortalBtn');
-    if(providerBtn)providerBtn.hidden=true;
-    if(!session||!session.user)return;
-    try{
-      var owner=await client.rpc('automine_is_owner');
-      if(check!==checkNumber)return;
-      var isStaffOrOwner=!owner.error&&owner.data===true;
-      if(!isStaffOrOwner){
-        var staff=await client.from('staff_profiles').select('is_active').eq('user_id',session.user.id).maybeSingle();
-        if(check!==checkNumber)return;
-        isStaffOrOwner=!!(staff.data&&staff.data.is_active===true&&!staff.error);
-      }
-      if(isStaffOrOwner)adminBtn.hidden=false;
-
-      // A provider portal shortcut appears only for an account that already
-      // has a tow-provider profile. Ordinary customers never see this entry.
-      if(providerBtn){
-        var provider=await client.from('tow_providers').select('user_id').eq('user_id',session.user.id).maybeSingle();
-        if(check!==checkNumber)return;
-        providerBtn.hidden=!(provider.data&&provider.data.user_id===session.user.id&&!provider.error);
-      }
-    }catch(_){
-      if(check===checkNumber){
-        adminBtn.hidden=true;
-        if(providerBtn)providerBtn.hidden=true;
-      }
-    }
-  }
-  client.auth.getSession().then(function(r){syncStaffActions(r.data&&r.data.session);}).catch(function(){syncStaffActions(null);});
-  client.auth.onAuthStateChange(function(_event,session){setTimeout(function(){syncStaffActions(session);},0);});
-})();
+// نقاط الدخول ظاهرة دائماً؛ الصفحات نفسها تتحقق من صلاحيات الحساب قبل عرض أي بيانات أو أدوات إدارية.
 </script>
 <script>
 // رقم واتساب بصيغة دولية بدون +
