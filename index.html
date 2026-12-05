@@ -402,7 +402,6 @@ a.opt{text-decoration:none;color:var(--ink)}
     <button class="opt" data-kind="parts"><span class="e">⚙️</span><span data-i="parts"></span></button>
     <button class="opt" data-kind="repair"><span class="e">🔧</span><span data-i="repair"></span></button>
     <button class="opt wide" data-kind="service"><span class="e">🚛</span><span data-i="service"></span></button>
-  <a class="opt wide tow-entry" href="tow.html"><span class="e">📍</span><span data-i="nearbyTow"></span></a>
     <button class="opt" data-kind="lights"><span class="e">💡</span><span data-i="lights"></span></button>
     <button class="opt" id="bookbtn"><span class="e">📅</span><span data-i="book"></span></button>
     <div class="wide pills">
@@ -446,6 +445,7 @@ a.opt{text-decoration:none;color:var(--ink)}
     <button data-cond="new" data-i="cnew"></button>
     <button data-cond="used" data-i="cused"></button>
   </div>
+  <div class="list" id="towwrap" hidden style="margin-bottom:10px"><a class="opt wide tow-entry" href="tow.html"><span class="e">📍</span><span data-i="nearbyTow"></span></a></div>
   <div class="list" id="items"></div>
 </section>
 
@@ -759,6 +759,7 @@ function buildBrands() {
 function buildItems() {
   $("q3").textContent = tx("q_" + kind);
   $("cond").hidden = kind !== "parts";
+  $("towwrap").hidden = kind !== "service";
   document.querySelectorAll("[data-cond]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cond === cond)); });
   $("items").innerHTML = "";
   D[kind].forEach(function (it, i) {
