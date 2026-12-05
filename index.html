@@ -328,6 +328,13 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 #adminPageBtn .e{font-size:18px;line-height:1}
 #adminPageBtn:active{transform:scale(.97)}
 #adminPageBtn[hidden]{display:none!important}
+
+#providerPortalBtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:10000;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid rgba(242,194,48,.65);border-radius:999px;background:#17232b;color:#fff;text-decoration:none;font:800 14px/1.2 Tajawal,Heebo,Tahoma,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.24);transition:transform .18s ease,box-shadow .18s ease}
+#providerPortalBtn .e{font-size:18px;line-height:1}
+#providerPortalBtn:active{transform:scale(.97)}
+#providerPortalBtn[hidden]{display:none!important}
+@media(max-width:390px){#providerPortalBtn{min-height:44px;padding:0 11px;font-size:12px}}
+
 @media(max-width:390px){#adminPageBtn,}
 
 
@@ -508,6 +515,7 @@ a.opt{text-decoration:none;color:var(--ink)}
 </main>
 
 <a class="admin-floating" id="adminPageBtn" href="admin.html" hidden aria-label="صفحة الإدارة"><span class="e" aria-hidden="true">⚙️</span><span>صفحة الإدارة</span></a>
+<a class="admin-floating" id="providerPortalBtn" href="tow.html?provider=1" hidden aria-label="بوابة صاحب الجرار"><span class="e" aria-hidden="true">🚛</span><span>بوابة صاحب الجرار</span></a>
 
 <section id="s7" hidden>
   <button class="back" data-back="s1" data-i="back"></button>
@@ -527,15 +535,33 @@ window.automineSupabase=window.supabase&&window.supabase.createClient?window.sup
   async function syncStaffActions(session){
     var check=++checkNumber;
     adminBtn.hidden=true;
+    var providerBtn=document.getElementById('providerPortalBtn');
+    if(providerBtn)providerBtn.hidden=true;
     if(!session||!session.user)return;
     try{
       var owner=await client.rpc('automine_is_owner');
       if(check!==checkNumber)return;
-      if(!owner.error&&owner.data===true){adminBtn.hidden=false;return;}
-      var staff=await client.from('staff_profiles').select('is_active').eq('user_id',session.user.id).maybeSingle();
-      if(check!==checkNumber)return;
-      adminBtn.hidden=!(staff.data&&staff.data.is_active===true&&!staff.error);
-    }catch(_){if(check===checkNumber)adminBtn.hidden=true;}
+      var isStaffOrOwner=!owner.error&&owner.data===true;
+      if(!isStaffOrOwner){
+        var staff=await client.from('staff_profiles').select('is_active').eq('user_id',session.user.id).maybeSingle();
+        if(check!==checkNumber)return;
+        isStaffOrOwner=!!(staff.data&&staff.data.is_active===true&&!staff.error);
+      }
+      if(isStaffOrOwner)adminBtn.hidden=false;
+
+      // A provider portal shortcut appears only for an account that already
+      // has a tow-provider profile. Ordinary customers never see this entry.
+      if(providerBtn){
+        var provider=await client.from('tow_providers').select('user_id').eq('user_id',session.user.id).maybeSingle();
+        if(check!==checkNumber)return;
+        providerBtn.hidden=!(provider.data&&provider.data.user_id===session.user.id&&!provider.error);
+      }
+    }catch(_){
+      if(check===checkNumber){
+        adminBtn.hidden=true;
+        if(providerBtn)providerBtn.hidden=true;
+      }
+    }
   }
   client.auth.getSession().then(function(r){syncStaffActions(r.data&&r.data.session);}).catch(function(){syncStaffActions(null);});
   client.auth.onAuthStateChange(function(_event,session){setTimeout(function(){syncStaffActions(session);},0);});
