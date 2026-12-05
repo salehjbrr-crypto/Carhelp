@@ -523,9 +523,22 @@ window.automineSupabase=window.supabase&&window.supabase.createClient?window.sup
 (function(){
   var client=window.automineSupabase, adminBtn=document.getElementById('adminPageBtn');
   if(!client||!adminBtn)return;
-  function syncStaffActions(session){adminBtn.hidden=!(session&&session.user);}
+  var checkNumber=0;
+  async function syncStaffActions(session){
+    var check=++checkNumber;
+    adminBtn.hidden=true;
+    if(!session||!session.user)return;
+    try{
+      var owner=await client.rpc('automine_is_owner');
+      if(check!==checkNumber)return;
+      if(!owner.error&&owner.data===true){adminBtn.hidden=false;return;}
+      var staff=await client.from('staff_profiles').select('is_active').eq('user_id',session.user.id).maybeSingle();
+      if(check!==checkNumber)return;
+      adminBtn.hidden=!(staff.data&&staff.data.is_active===true&&!staff.error);
+    }catch(_){if(check===checkNumber)adminBtn.hidden=true;}
+  }
   client.auth.getSession().then(function(r){syncStaffActions(r.data&&r.data.session);}).catch(function(){syncStaffActions(null);});
-  client.auth.onAuthStateChange(function(_event,session){syncStaffActions(session);});
+  client.auth.onAuthStateChange(function(_event,session){setTimeout(function(){syncStaffActions(session);},0);});
 })();
 </script>
 <script>
