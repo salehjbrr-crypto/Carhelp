@@ -965,6 +965,26 @@ $('bookbtn').addEventListener('click', function () { buildBook(); show('s5'); })
 $('bday').addEventListener('change', fillTimes);
 $('btime').addEventListener('change', updBook);
 $('bnote2').addEventListener('input', updBook);
+// All appointment requests originating from the maintenance log use the same
+// repair workflow as faults/repairs, so they are saved and routed to service staff.
+$('bgo').addEventListener('click', function (e) {
+  e.preventDefault();
+  if (typeof hubOpenOrderForm !== 'function') return;
+  var dayOption = $('bday').options[$('bday').selectedIndex];
+  var dayText = dayOption ? dayOption.text : '';
+  var timeText = $('btime').value || '';
+  var maintenanceNote = $('bnote2').value.trim();
+  var details = L === 0 ? 'موعد الصيانة المطلوب: ' + dayText + ' - ' + timeText : L === 1 ? 'מועד הטיפול המבוקש: ' + dayText + ' - ' + timeText : 'Requested maintenance appointment: ' + dayText + ' - ' + timeText;
+  if (maintenanceNote) details += (L === 0 ? '\nتفاصيل الصيانة: ' : L === 1 ? '\nפרטי הטיפול: ' : '\nMaintenance details: ') + maintenanceNote;
+  hubOpenOrderForm({
+    request_type: 'repair',
+    item_name: maintenanceNote || (L === 0 ? 'حجز موعد صيانة دورية' : L === 1 ? 'קביעת תור לתחזוקה תקופתית' : 'Book routine maintenance'),
+    category: L === 0 ? 'سجل الصيانة / حجز موعد' : L === 1 ? 'יומן טיפולים / קביעת תור' : 'Maintenance log / appointment',
+    customer_name: customerName(),
+    details: details,
+    forceBody: true
+  });
+});
 var dip = null;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dip = e; $('inst').hidden = false; });
 $('inst').addEventListener('click', function () { if (dip) { dip.prompt(); dip = null; $('inst').hidden = true; } });
