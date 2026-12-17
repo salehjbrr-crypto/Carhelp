@@ -12,9 +12,12 @@
 <meta property="og:url" content="https://salehjbrr-crypto.github.io/Carhelp/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f2c230">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AutoMine">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&family=Heebo:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f4f1;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#d9dcd6;--sig:#f2c230;--sigink:#14202b;
@@ -485,10 +488,10 @@ a.opt{text-decoration:none;color:var(--ink)}
     <label data-i="mtype"></label><div id="mtypeOptions" class="maintenance-types" role="group" aria-label="Service types"></div>
     <div class="row">
       <div><label for="mdate" data-i="mdate"></label><input type="date" id="mdate"></div>
-      <div><label for="mkm" data-i="mkm"></label><input id="mkm" inputmode="numeric" dir="ltr" placeholder="مثال: 120000"></div>
+      <div><label for="mkm" data-i="mkm"></label><input id="mkm" inputmode="numeric" dir="ltr" placeholder="مثال: 120000"><small class="note" data-i="mkmHint"></small></div>
     </div>
     <div class="row">
-      <div class="wide"><label for="mcurrent" data-i="mcurrent"></label><input id="mcurrent" inputmode="numeric" dir="ltr" placeholder="مثال: 125000"></div>
+      <div class="wide"><label for="mcurrent" data-i="mcurrent"></label><input id="mcurrent" inputmode="numeric" dir="ltr" placeholder="مثال: 125000"><small class="note" data-i="mcurrentHint"></small></div>
     </div>
     <button class="go" id="msave" data-i="msave"></button>
     <button type="button" class="sm" id="notifybtn" data-i="enableNotify"></button>
@@ -641,7 +644,9 @@ var S = {
   logh:["سجل صيانة سيارتي","יומן הטיפולים של הרכב שלי","My car service log"],
   logp:["سجّل آخر صيانة وسنذكّرك بالموعد القادم عند فتح الصفحة. السجل محفوظ على هاتفك فقط.","רשמו את הטיפול האחרון ונזכיר לכם את המועד הבא כשתפתחו את הדף. היומן נשמר בטלפון שלכם בלבד.","Record your last service and we'll remind you of the next one when you open the page. The log stays on your phone only."],
   mtype:["حدد كل الأعمال المنفذة؛ ستُحفظ جميعها في ورقة صيانة واحدة لهذه الزيارة","בחרו את כל העבודות שבוצעו; כולן יישמרו ברשומת טיפול אחת לביקור הזה","Select all completed services; they will be saved together in one record for this visit"],
-  mcurrent:["عداد الكيلومترات الحالي (لمتابعة موعد الزيت)","מד הקילומטרים הנוכחי (למעקב אחר החלפת שמן)","Current odometer (to track oil service)"],
+  mcurrent:["عداد الكيلومترات الحالي الآن؛ يُستخدم لحساب موعد الصيانة القادمة.","הקילומטראז׳ הנוכחי כעת; משמש לחישוב מועד הטיפול הבא.","Current odometer reading now; used to calculate the next service reminder."],
+  mkmHint:["أدخل قراءة العداد التي كانت ظاهرة يوم تنفيذ الصيانة.","הזינו את קריאת מד המרחק ביום ביצוע הטיפול.","Enter the odometer reading shown on the day the service was performed."],
+  mcurrentHint:["إذا كانت الصيانة اليوم، يمكنك إدخال نفس الرقم في الخانتين.","אם הטיפול מתבצע היום, אפשר להזין את אותו המספר בשני השדות.","If the service is being done today, you can enter the same number in both fields."],
   enableNotify:["تفعيل إشعارات الصيانة","הפעלת התראות תחזוקה","Enable service notifications"],
   kmleft:["متبقي {n} كم تقريباً","נותרו כ־{n} ק״מ","About {n} km remaining"],
   kmover:["تجاوزت الموعد بـ {n} كم","עברתם את המועד ב־{n} ק״מ","Overdue by {n} km"],
@@ -745,6 +750,28 @@ D.lights = [
 var DIRS = ["rtl","rtl","ltr"], CODES = ["ar","he","en"];
 var L = 0, kind = "", step = "s1", sel = -1, cond = "new", picked = {}, activeRequestId = "";
 var $ = function (id) { return document.getElementById(id); };
+// Accept Arabic-Indic (٠١٢٣), Eastern Arabic/Persian (۰۱۲۳), and Western (0123) digits everywhere.
+function normalizeDigits(value) {
+  return String(value == null ? '' : value).replace(/[٠-٩۰-۹]/g, function (ch) {
+    var code = ch.charCodeAt(0);
+    return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
+  });
+}
+function numericDigits(value) { return normalizeDigits(value).replace(/[^0-9]/g, ''); }
+function phoneDigits(value) { return numericDigits(value); }
+document.addEventListener('input', function (event) {
+  var el = event.target;
+  if (!el || el.tagName !== 'INPUT') return;
+  var mode = (el.getAttribute('inputmode') || '').toLowerCase();
+  if (mode === 'numeric' || mode === 'decimal' || mode === 'tel' || el.type === 'tel') {
+    var start = el.selectionStart, end = el.selectionEnd, before = el.value;
+    var after = normalizeDigits(before);
+    if (after !== before) {
+      el.value = after;
+      try { el.setSelectionRange(start, end); } catch (ignore) {}
+    }
+  }
+}, true);
 var tx = function (k) { return S[k][L]; };
 
 function isPick() { return kind === "parts" || kind === "service"; }
@@ -769,7 +796,9 @@ function requestId() {
   return activeRequestId;
 }
 function check() {
-  $("next").disabled = !($("brand").value !== "" && $("model").value.trim() && /^(19|20)\d{2}$/.test($("year").value.trim()));
+  var yearEl = $("year");
+  if (yearEl) yearEl.value = normalizeDigits(yearEl.value);
+  $("next").disabled = !($("brand").value !== "" && $("model").value.trim() && /^(19|20)\d{2}$/.test(yearEl.value.trim()));
 }
 function buildBrands() {
   var cur = $("brand").value;
@@ -986,9 +1015,34 @@ $('bgo').addEventListener('click', function (e) {
   });
 });
 var dip = null;
-window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dip = e; $('inst').hidden = false; });
-$('inst').addEventListener('click', function () { if (dip) { dip.prompt(); dip = null; $('inst').hidden = true; } });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  dip = e;
+  $('inst').hidden = false;
+});
+window.addEventListener('appinstalled', function () {
+  dip = null;
+  $('inst').hidden = true;
+});
+$('inst').addEventListener('click', async function () {
+  if (!dip) return;
+  var promptEvent = dip;
+  dip = null;
+  $('inst').hidden = true;
+  try {
+    await promptEvent.prompt();
+    await promptEvent.userChoice;
+  } catch (err) {
+    console.warn('AutoMine install prompt was not available.', err);
+  }
+});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+      console.warn('AutoMine service worker registration failed.', err);
+    });
+  });
+}
 
 var QR = [
   "111111101100101010011101001111111",
@@ -1069,9 +1123,9 @@ function stText(n) { return n < 0 ? tx('lateby').replace('{n}', -n) : n === 0 ? 
 function mtOf(k) { return MT.filter(function (x) { return x.k === k; })[0]; }
 function kmRemaining(e, x) {
   if (!x || !x.km || !e.km) return null;
-  var now = parseInt($('mcurrent') ? $('mcurrent').value : '', 10);
-  if (!Number.isFinite(now) || now <= 0) now = parseInt(localStorage.getItem('mcurrent') || '', 10);
-  var then = parseInt(e.km, 10);
+  var now = parseInt(numericDigits($('mcurrent') ? $('mcurrent').value : ''), 10);
+  if (!Number.isFinite(now) || now <= 0) now = parseInt(numericDigits(localStorage.getItem('mcurrent') || ''), 10);
+  var then = parseInt(numericDigits(e.km), 10);
   return Number.isFinite(now) && Number.isFinite(then) ? (then + x.km - now) : null;
 }
 function visitTypes(v) { return Array.isArray(v.types) ? v.types : (v.type ? [v.type] : []); }
@@ -1086,7 +1140,7 @@ function buildLog() {
   var box = $('mtypeOptions');
   box.innerHTML = MT.map(function (x) { return '<label class="maintenance-type"><input type="checkbox" name="mtype" value="' + x.k + '"><span>' + esc(x.t[L]) + '</span></label>'; }).join('');
   if (!$('mdate').value) { var t = new Date(); $('mdate').value = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
-  var carId=activeGarageCarId(), savedCurrent=(carId?localStorage.getItem('am_current_km_'+carId):null)||localStorage.getItem('mcurrent'); if (savedCurrent && !$('mcurrent').value) $('mcurrent').value = savedCurrent;
+  var carId=activeGarageCarId(), savedCurrent=normalizeDigits((carId?localStorage.getItem('am_current_km_'+carId):null)||localStorage.getItem('mcurrent')||''); if (savedCurrent && !$('mcurrent').value) $('mcurrent').value = savedCurrent;
   drawLog(); renderRemind();
 }
 function drawLog() {
@@ -1131,14 +1185,15 @@ $('msave').addEventListener('click', function () {
   var d = $('mdate').value;
   var selected = Array.prototype.slice.call(document.querySelectorAll('#mtypeOptions input[name="mtype"]:checked')).map(function (el) { return el.value; });
   if (!d || !selected.length) { alert(L === 0 ? 'اختر نوع صيانة واحداً على الأقل وحدد التاريخ.' : L === 1 ? 'בחרו לפחות סוג טיפול אחד ותאריך.' : 'Select at least one service and a date.'); return; }
-  var km = $('mkm').value.trim(), current = $('mcurrent').value.trim();
+  var km = numericDigits($('mkm').value), current = numericDigits($('mcurrent').value);
+  if (km && current && Number(current) < Number(km)) { alert(L === 0 ? 'العداد الحالي لا يمكن أن يكون أقل من قراءة العداد وقت الصيانة.' : L === 1 ? 'הקילומטראז׳ הנוכחי לא יכול להיות נמוך מהקריאה בזמן הטיפול.' : 'The current odometer cannot be lower than the reading at service.'); return; }
   var data = mget();
   if (!Array.isArray(data._visits)) data._visits = [];
   data._visits.push({ id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2,7), types: selected, date: d, km: km });
   if (current) { localStorage.setItem('mcurrent', current); var activeId=activeGarageCarId(); if(activeId){localStorage.setItem('am_current_km_'+activeId,current);var garageCars=hubData('am_cars');var activeCar=garageCars.filter(function(c){return String(c.id)===String(activeId);})[0];if(activeCar){activeCar.km=current;hubSave('am_cars',garageCars);}} }
   mset(data); document.querySelectorAll('#mtypeOptions input[name="mtype"]').forEach(function (el) { el.checked = false; }); $('mkm').value = ''; drawLog(); renderRemind();
 });
-$('mcurrent').addEventListener('input', function () { var id=activeGarageCarId(); if (this.value.trim()) {localStorage.setItem('mcurrent', this.value.trim());if(id){localStorage.setItem('am_current_km_'+id,this.value.trim());var cars=hubData('am_cars'),c=cars.filter(function(x){return String(x.id)===String(id);})[0];if(c){c.km=this.value.trim();hubSave('am_cars',cars);}}} else {localStorage.removeItem('mcurrent');if(id)localStorage.removeItem('am_current_km_'+id);} drawLog(); renderRemind(); });
+$('mcurrent').addEventListener('input', function () { var id=activeGarageCarId(); this.value=numericDigits(this.value); if (this.value.trim()) {localStorage.setItem('mcurrent', this.value.trim());if(id){localStorage.setItem('am_current_km_'+id,this.value.trim());var cars=hubData('am_cars'),c=cars.filter(function(x){return String(x.id)===String(id);})[0];if(c){c.km=this.value.trim();hubSave('am_cars',cars);}}} else {localStorage.removeItem('mcurrent');if(id)localStorage.removeItem('am_current_km_'+id);} drawLog(); renderRemind(); });
 $('notifybtn').addEventListener('click', function () {
   if (!('Notification' in window)) { alert(L === 0 ? 'هذا المتصفح لا يدعم إشعارات المواقع.' : L === 1 ? 'הדפדפן אינו תומך בהתראות אתר.' : 'This browser does not support web notifications.'); return; }
   Notification.requestPermission().then(function (permission) { if (permission === 'granted') { renderRemind(); alert(L === 0 ? 'تم تفعيل الإشعارات. ستظهر عند فتح الموقع واقتراب موعد الصيانة.' : L === 1 ? 'ההתראות הופעלו. הן יוצגו בעת פתיחת האתר כשהטיפול יתקרב.' : 'Notifications enabled. They will appear when the site is opened and service is approaching.'); } });
@@ -1218,9 +1273,9 @@ function hubOpenOrderForm(item){
  (item.forceBody?document.body:$('hubContent')).appendChild(box);box.scrollIntoView({behavior:'smooth',block:'center'});
  $('hubOrderCancel').onclick=function(){box.remove();};
  box.onsubmit=async function(e){
-  e.preventDefault();var sb=window.automineSupabase,st=$('hubOrderStatus'),phone=$('hubOrderPhone').value.trim();
+  e.preventDefault();var sb=window.automineSupabase,st=$('hubOrderStatus'),phone=normalizeDigits($('hubOrderPhone').value).trim();$('hubOrderPhone').value=phone;
   if(!sb){st.hidden=false;st.className='hub-request-status error';st.textContent=ht('orderDbMissing');return;}
-  if(phone.replace(/\D/g,'').length<7){st.hidden=false;st.className='hub-request-status error';st.textContent=ht('orderSaveError');return;}
+  if(phoneDigits(phone).length<7){st.hidden=false;st.className='hub-request-status error';st.textContent=ht('orderSaveError');return;}
   var submit=box.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent=ht('orderSaving');}
   var code=hubOrderCode(),requestUuid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():null;
   if(!requestUuid){if(submit)submit.disabled=false;st.hidden=false;st.className='hub-request-status error';st.textContent=ht('orderSaveError');return;}
@@ -1243,12 +1298,12 @@ function hubOpenOrderForm(item){
     var staffId=assigned&&assigned.data&&assigned.data.assigned_to;
     if(staffId){hasAssignedStaff=true;var routeLookup=await sb.from('staff_contact_routes').select('phone,receive_mode').eq('user_id',staffId).maybeSingle();if(!routeLookup.error&&routeLookup.data){routePhone=routeLookup.data.phone||routePhone;routeMode=routeLookup.data.receive_mode||routeMode;}}
    }catch(lookupErr){console.warn('AutoMine assigned staff lookup failed:',lookupErr);}
-   var targetPhone=String(routePhone||'').replace(/\D/g,'');
+   var targetPhone=phoneDigits(routePhone||'');
    // A dashboard-only employee remains assigned in the dashboard; a missing employee/route uses the site's official WhatsApp.
    if(hasAssignedStaff&&routeMode==='dashboard'){
     if(waWindow)waWindow.close();st.className='hub-request-status ok';st.textContent=ht('orderSaved')+' '+code+' '+(L===0?'تم إسناد الطلب إلى لوحة الموظف المختص.':L===1?'הבקשה הוקצתה ללוח הנציג המתאים.':'The request was assigned to the employee dashboard.');
    }else{
-    if(targetPhone.length<8)targetPhone=String(PHONE||'').replace(/\D/g,'');
+    if(targetPhone.length<8)targetPhone=phoneDigits(PHONE||'');
     if(targetPhone.length<8){if(waWindow)waWindow.close();st.className='hub-request-status error';st.textContent=ht('orderSaved')+' '+code+' '+(L===0?'تعذر فتح واتساب: تحقق من رقم واتساب الموقع في إعدادات الموقع.':L===1?'לא ניתן לפתוח WhatsApp: בדוק את מספר האתר.':'WhatsApp could not be opened: check the site WhatsApp number.');}
     else{var waUrl='https://wa.me/'+targetPhone+'?text='+encodeURIComponent(msg);if(waWindow){waWindow.location.href=waUrl;}else{var link=document.createElement('a');link.href=waUrl;link.target='_blank';link.rel='noopener';link.textContent=L===0?'فتح واتساب لإتمام الطلب':L===1?'פתח WhatsApp להשלמת הבקשה':'Open WhatsApp to complete request';link.className='hub-product-cta';st.appendChild(document.createElement('br'));st.appendChild(link);}st.className='hub-request-status ok';st.insertAdjacentText('afterbegin',ht('orderSaved')+' '+code+' ');}
    }
@@ -1268,7 +1323,7 @@ function hubStartPartsRequest(){
   BRANDS.some(function(b,i){if(b.some(function(n){return n&&name.toLowerCase().indexOf(n.toLowerCase())===0;})){brandIndex=i;return true;}return false;});
   $('brand').value=brandIndex>=0?String(brandIndex):'';
   var model=name;if(brandIndex>=0){var brandName=BRANDS[brandIndex].filter(Boolean).sort(function(a,b){return b.length-a.length;}).find(function(n){return name.toLowerCase().indexOf(n.toLowerCase())===0;});if(brandName)model=name.slice(brandName.length).trim();}
-  $('model').value=model;$('year').value=car.year||'';$('customerName').value=car.owner||'';
+  $('model').value=model;$('year').value=normalizeDigits(car.year||'');$('customerName').value=car.owner||'';
  }
  $('s2').querySelector('[data-back]').dataset.back='s7';
  check();show('s2');
@@ -1322,25 +1377,25 @@ function hubRepair(){
  document.querySelectorAll('[data-service]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.service==='serviceTow'){window.location.href='tow.html';return;}hubOpenOrderForm({request_type:'repair',item_name:ht(b.dataset.service),category:ht('repairEntry')});});});
  $('hubOtherService').addEventListener('click',function(){hubOpenOrderForm({request_type:'repair',item_name:L===0?'خدمة أخرى':L===1?'שירות אחר':'Other service',category:ht('repairEntry')});});
 }
-function hubEnsureCars(){var cars=hubData('am_cars'),changed=false;cars.forEach(function(c,i){if(!c.id){c.id='car_'+Date.now().toString(36)+'_'+i+'_'+Math.random().toString(36).slice(2,6);changed=true;}if(c.km===undefined)c.km='';if(c.plate===undefined)c.plate='';if(c.year===undefined)c.year='';});if(changed||cars.length)hubSave('am_cars',cars);if(cars.length&&!activeGarageCarId()){localStorage.setItem('am_active_car',cars[0].id);var legacy=localStorage.getItem('mlog');if(legacy&&!localStorage.getItem(carLogKey(cars[0].id)))localStorage.setItem(carLogKey(cars[0].id),legacy);var oldKm=localStorage.getItem('mcurrent');if(oldKm&&!localStorage.getItem('am_current_km_'+cars[0].id))localStorage.setItem('am_current_km_'+cars[0].id,oldKm);}return cars;}
+function hubEnsureCars(){var cars=hubData('am_cars'),changed=false;cars.forEach(function(c,i){if(!c.id){c.id='car_'+Date.now().toString(36)+'_'+i+'_'+Math.random().toString(36).slice(2,6);changed=true;}if(c.km===undefined)c.km='';else c.km=normalizeDigits(c.km);if(c.year!==undefined)c.year=normalizeDigits(c.year);if(c.phone!==undefined)c.phone=normalizeDigits(c.phone);if(c.plate===undefined)c.plate='';if(c.year===undefined)c.year='';});if(changed||cars.length)hubSave('am_cars',cars);if(cars.length&&!activeGarageCarId()){localStorage.setItem('am_active_car',cars[0].id);var legacy=localStorage.getItem('mlog');if(legacy&&!localStorage.getItem(carLogKey(cars[0].id)))localStorage.setItem(carLogKey(cars[0].id),legacy);var oldKm=localStorage.getItem('mcurrent');if(oldKm&&!localStorage.getItem('am_current_km_'+cars[0].id))localStorage.setItem('am_current_km_'+cars[0].id,oldKm);}return cars;}
 function hubCarLog(c){try{return JSON.parse(localStorage.getItem(carLogKey(c.id))||(hubData('am_cars')[0]&&hubData('am_cars')[0].id===c.id?localStorage.getItem('mlog'):'{}')||'{}');}catch(e){return {};}}
 function hubCarSummary(c){var data=hubCarLog(c),visits=Array.isArray(data._visits)?data._visits:[],latest=null,legacy={},count=visits.length;visits.forEach(function(v){if(!latest||String(v.date)>String(latest.date))latest=v;});MT.forEach(function(x){var e=data[x.k];if(!e)return;var key=(e.date||'')+'|'+(e.km||'');if(!legacy[key])legacy[key]=e;if(!latest||String(e.date)>String(latest.date))latest=e;});count+=Object.keys(legacy).length;return {count:count,last:latest?latest.date:'',km:c.km||localStorage.getItem('am_current_km_'+c.id)||''};}
 function hubGarage(){
  var cars=hubEnsureCars(),activeId=activeGarageCarId(),editing=-1,active=cars.filter(function(c){return String(c.id)===String(activeId);})[0]||cars[0]||null;
  if(active&&!activeId){activeId=active.id;localStorage.setItem('am_active_car',activeId);}
- if(active){var selectedKm=localStorage.getItem('am_current_km_'+active.id)||active.km||'';if(selectedKm)localStorage.setItem('mcurrent',selectedKm);else localStorage.removeItem('mcurrent');}
+ if(active){var selectedKm=normalizeDigits(localStorage.getItem('am_current_km_'+active.id)||active.km||'');if(selectedKm)localStorage.setItem('mcurrent',selectedKm);else localStorage.removeItem('mcurrent');}
  var title=L===0?'مرآبك الرقمي':L===1?'המוסך הדיגיטלי שלך':'Your Digital Garage';
  var form='<form id="garageVehicleForm" class="garage-add-form" hidden><div class="garage-add-grid"><div class="wide"><label for="garageCarName">'+ht('car')+'</label><input id="garageCarName" required placeholder="Hyundai Elantra"></div><div><label for="garageYear">'+ht('garageYear')+'</label><input id="garageYear" inputmode="numeric" maxlength="4" placeholder="2018"></div><div><label for="garagePlate">'+ht('garagePlate')+'</label><input id="garagePlate" placeholder="12-345-67"></div><div class="wide"><label for="garageKm">'+ht('garageOdo')+'</label><input id="garageKm" inputmode="numeric" dir="ltr" placeholder="120000"></div><div><label for="garageOwner">'+ht('garageOwner')+'</label><input id="garageOwner"></div><div><label for="garagePhone">'+ht('garagePhone')+'</label><input id="garagePhone" inputmode="tel" placeholder="05xxxxxxxx"></div></div><div class="hub-actions"><button class="hub-primary" type="submit">'+ht('garageSave')+'</button><button type="button" id="garageCancel">'+ht('garageCancel')+'</button></div></form>';
  var activePanel='';
- if(active){var sum=hubCarSummary(active),log=hubCarLog(active),oil=lastEntryFor('oil',log),oilStatus=ht('garageNoOil');if(oil){var due=dueOf(oil,mtOf('oil')),days=daysTo(due),nowKm=parseInt(sum.km||'',10),kmLeft=oil.km&&Number.isFinite(nowKm)?(parseInt(oil.km,10)+7000-nowKm):null;if(days<0||(kmLeft!==null&&kmLeft<0))oilStatus=ht('garageOverdue')+' · '+stText(days);else if(days<=14||(kmLeft!==null&&kmLeft<=1000))oilStatus=ht('garageDueSoon')+' · '+(kmLeft!==null&&kmLeft<=1000?ht('garageOilRemaining').replace('{n}',Math.max(0,kmLeft)):ht('garageDaysRemaining').replace('{n}',Math.max(0,days)));else oilStatus=ht('garageOilDue')+': '+fmtD(due)+(kmLeft!==null?' · '+ht('garageOilRemaining').replace('{n}',Math.max(0,kmLeft)):'');}
+ if(active){var sum=hubCarSummary(active),log=hubCarLog(active),oil=lastEntryFor('oil',log),oilStatus=ht('garageNoOil');if(oil){var due=dueOf(oil,mtOf('oil')),days=daysTo(due),nowKm=parseInt(sum.km||'',10),kmLeft=oil.km&&Number.isFinite(nowKm)?(parseInt(numericDigits(oil.km),10)+7000-nowKm):null;if(days<0||(kmLeft!==null&&kmLeft<0))oilStatus=ht('garageOverdue')+' · '+stText(days);else if(days<=14||(kmLeft!==null&&kmLeft<=1000))oilStatus=ht('garageDueSoon')+' · '+(kmLeft!==null&&kmLeft<=1000?ht('garageOilRemaining').replace('{n}',Math.max(0,kmLeft)):ht('garageDaysRemaining').replace('{n}',Math.max(0,days)));else oilStatus=ht('garageOilDue')+': '+fmtD(due)+(kmLeft!==null?' · '+ht('garageOilRemaining').replace('{n}',Math.max(0,kmLeft)):'');}
  activePanel='<div class="garage-welcome"><div class="garage-welcome-top"><div class="garage-car-icon">🚘</div><div><h3>'+hubEsc(active.car)+'</h3><p>'+ht('garageSelected')+(active.year?' · '+hubEsc(active.year):'')+(active.plate?' · '+hubEsc(active.plate):'')+'</p></div></div><div class="garage-kpis"><div class="garage-kpi"><b>'+hubEsc(sum.km||'—')+'</b><small>'+ht('garageOdo')+' · km</small></div><div class="garage-kpi"><b>'+sum.count+'</b><small>'+ht('garageServices')+'</small></div></div></div><div class="garage-alert '+(oil&&daysTo(dueOf(oil,mtOf('oil')))>14?'good':'')+'">🛢️ '+hubEsc(oilStatus)+'</div><div class="hub-entry-actions"><button type="button" class="go hub-primary" id="garageOpenLog">🧾 '+ht('garageOpenLog')+'</button><button type="button" class="go hub-secondary" id="garageRequestParts">🛒 '+ht('askPart')+'</button></div>';
  }
  var vehicleCards=cars.map(function(c){var sm=hubCarSummary(c),isActive=active&&String(active.id)===String(c.id);return '<article class="garage-vehicle '+(isActive?'active':'')+'"><div class="garage-vehicle-head"><div class="garage-vehicle-title"><b>🚘 '+hubEsc(c.car)+'</b><small>'+(c.year?hubEsc(c.year):'')+(c.plate?' · '+hubEsc(c.plate):'')+'</small></div>'+(isActive?'<span class="garage-active-tag">'+ht('garageSelected')+'</span>':'')+'</div><div class="garage-vehicle-meta"><span>📍 '+(sm.km?hubEsc(sm.km)+' km':'— km')+'</span><span>🧾 '+sm.count+' '+ht('garageServices')+'</span>'+(sm.last?'<span>🗓️ '+hubEsc(sm.last)+'</span>':'')+'</div><div class="garage-vehicle-actions">'+(!isActive?'<button type="button" class="primary" data-garage-select="'+hubEsc(c.id)+'">'+ht('garageSelect')+'</button>':'<button type="button" class="primary" data-garage-maintenance="'+hubEsc(c.id)+'">'+ht('garageOpenLog')+'</button>')+'<button type="button" data-garage-edit="'+hubEsc(c.id)+'">'+ht('garageEdit')+'</button><button type="button" data-garage-delete="'+hubEsc(c.id)+'">'+ht('delete')+'</button></div></article>';}).join('');
  $('hubContent').innerHTML='<div class="garage-dashboard"><div class="garage-section-head"><h3>'+title+'</h3><button type="button" class="garage-add-toggle" id="garageAddToggle">＋ '+ht('garageAdd')+'</button></div><p class="hub-muted">'+ht('garageIntro')+'</p>'+activePanel+form+'<div class="garage-section-head"><h3>'+ht('cars')+' ('+cars.length+')</h3></div>'+(cars.length?'<div class="garage-car-list">'+vehicleCards+'</div>':'<div class="garage-empty"><strong>🚘 '+ht('garageNoCars')+'</strong>'+ht('garageNoCarsSub')+'</div>')+'</div>';
- function openForm(c){var f=$('garageVehicleForm');f.hidden=false;editing=c?cars.findIndex(function(x){return String(x.id)===String(c.id);}):-1;$('garageCarName').value=c?c.car||'':'';$('garageYear').value=c?c.year||'':'';$('garagePlate').value=c?c.plate||'':'';$('garageKm').value=c?(c.km||localStorage.getItem('am_current_km_'+c.id)||''):'';$('garageOwner').value=c?c.owner||'':'';$('garagePhone').value=c?c.phone||'':'';f.scrollIntoView({behavior:'smooth',block:'nearest'});}
+ function openForm(c){var f=$('garageVehicleForm');f.hidden=false;editing=c?cars.findIndex(function(x){return String(x.id)===String(c.id);}):-1;$('garageCarName').value=c?c.car||'':'';$('garageYear').value=c?normalizeDigits(c.year||''):'';$('garagePlate').value=c?c.plate||'':'';$('garageKm').value=c?normalizeDigits(c.km||localStorage.getItem('am_current_km_'+c.id)||''):'';$('garageOwner').value=c?c.owner||'':'';$('garagePhone').value=c?normalizeDigits(c.phone||''):'';f.scrollIntoView({behavior:'smooth',block:'nearest'});}
  $('garageAddToggle').onclick=function(){var f=$('garageVehicleForm');if(f.hidden)openForm(null);else f.hidden=true;};
  $('garageCancel').onclick=function(){$('garageVehicleForm').hidden=true;};
- $('garageVehicleForm').addEventListener('submit',function(e){e.preventDefault();var c={id:editing>=0?cars[editing].id:'car_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),car:$('garageCarName').value.trim(),year:$('garageYear').value.trim(),plate:$('garagePlate').value.trim(),km:$('garageKm').value.trim(),owner:$('garageOwner').value.trim(),phone:$('garagePhone').value.trim()};if(editing>=0)cars[editing]=c;else cars.push(c);hubSave('am_cars',cars);if(!activeGarageCarId()||editing<0&&cars.length===1)localStorage.setItem('am_active_car',c.id);if(c.km)localStorage.setItem('am_current_km_'+c.id,c.km);hubGarage();});
+ $('garageVehicleForm').addEventListener('submit',function(e){e.preventDefault();var c={id:editing>=0?cars[editing].id:'car_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),car:$('garageCarName').value.trim(),year:numericDigits($('garageYear').value),plate:normalizeDigits($('garagePlate').value.trim()),km:numericDigits($('garageKm').value),owner:$('garageOwner').value.trim(),phone:normalizeDigits($('garagePhone').value.trim())};if(editing>=0)cars[editing]=c;else cars.push(c);hubSave('am_cars',cars);if(!activeGarageCarId()||editing<0&&cars.length===1)localStorage.setItem('am_active_car',c.id);if(c.km)localStorage.setItem('am_current_km_'+c.id,c.km);hubGarage();});
  $('hubContent').querySelectorAll('[data-garage-select]').forEach(function(b){b.onclick=function(){var c=cars.filter(function(x){return String(x.id)===String(b.dataset.garageSelect);})[0];if(!c)return;localStorage.setItem('am_active_car',c.id);var km=localStorage.getItem('am_current_km_'+c.id)||c.km||'';if(km)localStorage.setItem('mcurrent',km);else localStorage.removeItem('mcurrent');hubGarage();};});
  $('hubContent').querySelectorAll('[data-garage-maintenance]').forEach(function(b){b.onclick=function(){localStorage.setItem('am_active_car',b.dataset.garageMaintenance);var c=cars.filter(function(x){return String(x.id)===String(b.dataset.garageMaintenance);})[0],km=c&&(localStorage.getItem('am_current_km_'+c.id)||c.km);if(km)localStorage.setItem('mcurrent',km);else localStorage.removeItem('mcurrent');$('s6').querySelector('[data-back]').dataset.back='s7';$('mcurrent').value=km||'';buildLog();show('s6');};});
  $('hubContent').querySelectorAll('[data-garage-edit]').forEach(function(b){b.onclick=function(){var c=cars.filter(function(x){return String(x.id)===String(b.dataset.garageEdit);})[0];if(c)openForm(c);};});
@@ -1350,7 +1405,7 @@ function hubGarage(){
  if($('garageRequestRepair'))$('garageRequestRepair').onclick=function(){hubOpen('repair');};
 }
 function hubRequests(){var a=hubData('am_requests');$('hubContent').innerHTML='<div class="hub-panel"><h3>'+ht('reqHead')+'</h3><div class="hub-request-form"><h3>'+ht('trackTitle')+'</h3><p>'+ht('trackSub')+'</p><label>'+ht('orderId')+'<input id="trackCode" autocomplete="off"></label><label>'+ht('orderPhone')+'<input id="trackPhone" type="tel" autocomplete="tel"></label><button type="button" id="trackOrderBtn">'+ht('trackButton')+'</button><div id="trackResult" class="hub-request-status" hidden></div></div><h3>'+ht('recent')+'</h3><div class="hub-list">'+(a.length?a.map(function(r){return '<div class="hub-order-card"><b>'+hubEsc(r.item)+'</b> <span class="hub-chip">'+hubEsc(r.id)+'</span><p>'+hubEsc(r.car||'')+' · '+new Date(r.date).toLocaleDateString()+'</p><p>'+ht('status')+': '+hubOrderStatus(r.status)+'</p></div>'}).join(''):'<p class="hub-muted">'+ht('emptyReq')+'</p>')+'</div></div>';
- $('trackOrderBtn').onclick=async function(){var code=$('trackCode').value.trim(),phone=$('trackPhone').value.trim(),out=$('trackResult'),sb=window.automineSupabase;out.hidden=false;out.className='hub-request-status';out.textContent=ht('orderSaving');if(!sb){out.className='hub-request-status error';out.textContent=ht('orderDbMissing');return;}var r=await sb.rpc('track_customer_request',{p_request_code:code,p_phone:phone});if(r.error){out.className='hub-request-status error';out.textContent=ht('orderSaveError')+' '+r.error.message;return;}if(!r.data||!r.data.length){out.className='hub-request-status error';out.textContent=ht('trackNotFound');return;}var q=r.data[0],cached=hubData('am_requests');cached.forEach(function(x){if(String(x.id).toUpperCase()===String(q.request_code).toUpperCase())x.status=q.status;});hubSave('am_requests',cached);out.className='hub-request-status ok';out.innerHTML='<b>'+ht('trackFound')+': '+hubEsc(hubOrderStatus(q.status))+'</b><p>'+ht('orderId')+': '+hubEsc(q.request_code)+'</p><p>'+ht('orderItem')+': '+hubEsc(q.item_name)+'</p><p>'+ht('orderVehicle')+': '+hubEsc(q.car||'—')+'</p><p>'+ht('orderDate')+': '+new Date(q.created_at).toLocaleDateString(CODES[L])+'</p>';};}
+ $('trackOrderBtn').onclick=async function(){var code=normalizeDigits($('trackCode').value).trim(),phone=normalizeDigits($('trackPhone').value).trim(),out=$('trackResult'),sb=window.automineSupabase;out.hidden=false;out.className='hub-request-status';out.textContent=ht('orderSaving');if(!sb){out.className='hub-request-status error';out.textContent=ht('orderDbMissing');return;}$('trackPhone').value=phone;var r=await sb.rpc('track_customer_request',{p_request_code:code,p_phone:phone});if(r.error){out.className='hub-request-status error';out.textContent=ht('orderSaveError')+' '+r.error.message;return;}if(!r.data||!r.data.length){out.className='hub-request-status error';out.textContent=ht('trackNotFound');return;}var q=r.data[0],cached=hubData('am_requests');cached.forEach(function(x){if(String(x.id).toUpperCase()===String(q.request_code).toUpperCase())x.status=q.status;});hubSave('am_requests',cached);out.className='hub-request-status ok';out.innerHTML='<b>'+ht('trackFound')+': '+hubEsc(hubOrderStatus(q.status))+'</b><p>'+ht('orderId')+': '+hubEsc(q.request_code)+'</p><p>'+ht('orderItem')+': '+hubEsc(q.item_name)+'</p><p>'+ht('orderVehicle')+': '+hubEsc(q.car||'—')+'</p><p>'+ht('orderDate')+': '+new Date(q.created_at).toLocaleDateString(CODES[L])+'</p>';};}
 function hubAdmin(){window.location.href='admin.html';}
 document.querySelectorAll('[data-hub]').forEach(function(b){b.addEventListener('click',function(){hubOpen(b.dataset.hub);});});
 if($('openMarket')) $('openMarket').addEventListener('click',function(){hubOpen('parts');});
