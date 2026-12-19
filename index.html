@@ -1342,7 +1342,7 @@ function hubMarket(){
  if(!sb){$('hubContent').innerHTML='<div class="hub-empty-market"><div>⚠️</div><b>'+marketText('connectionError')+'</b><p>'+marketText('connectionErrorSub')+'</p></div>';return;}
  sb.from('products').select('id,name,category,description,price,currency,condition,availability,image_url,is_new,created_at').eq('is_published',true).order('created_at',{ascending:false}).then(function(result){
   if(result.error){$('hubContent').innerHTML='<div class="hub-empty-market"><div>⚠️</div><b>'+marketText('productsError')+'</b><p>'+hubEsc(result.error.message)+'</p></div>';return;}
-  var stock=(result.data||[]).map(function(p){return {id:p.id,name:p.name,category:p.category||'عام',desc:p.description||'',price:p.price===null?'':String(p.price)+' '+(p.currency||'ILS'),img:p.image_url||'',available:p.availability!=='غير متوفر',isNew:!!p.is_new,condition:p.condition||'جديد'};});
+  var stock=(result.data||[]).map(function(p){return {id:p.id,name:p.name,category:p.category||'عام',desc:p.description||'',price:p.price===null?'':String(p.price)+' '+(p.currency||'ILS'),img:p.image_url||(String(p.name||'').indexOf('مازدا 3 2008')>-1?'mazda3-2008-front-bumper.jpg':''),available:p.availability!=='غير متوفر',isNew:!!p.is_new,condition:p.condition||'جديد'};});
   renderSupabaseMarket(stock);
  });
 }
