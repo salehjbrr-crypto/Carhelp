@@ -111,8 +111,8 @@ html[dir=rtl] .tips .tp{transform-origin:right center}
 .rem{background:var(--card);border:2px solid #e0891a;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}
 .rem a{color:inherit;font-weight:800;text-decoration:underline;margin-inline-start:6px}
 .stockc{padding:8px 10px;margin-top:12px}
-.stockc h3{font-size:14px;margin:0 0 4px}
-.stockc .stkimg{height:84px;object-fit:cover;object-position:center 40%;margin:2px 0}
+.stockc h3{font-size:14px;margin:0 0 6px}
+.stockc .stkimg{height:84px;object-fit:cover;object-position:center 40%;margin:0 0 10px}
 .stockc .stk{padding:6px 0;gap:8px}
 .stockc .stk b{font-size:13px;font-weight:700}
 .stockc .stk a{padding:5px 9px;font-size:12px}
@@ -283,7 +283,7 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 @media(max-width:370px){.garage-add-grid{grid-template-columns:1fr}.garage-add-grid .wide{grid-column:auto}.garage-vehicle-actions button{font-size:11px;padding:8px 6px}}
 
 /* AutoMine v3 — direct market and service journeys */
-.hub-mini-available{font-size:10px;color:#167344;font-weight:800;white-space:nowrap}.hub-view-market{width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:var(--sig);font:inherit;font-weight:900;color:#17232b}
+.hub-mini-available{font-size:10px;color:#167344;font-weight:800;white-space:nowrap}.hub-view-market{width:100%;margin:2px 0 10px;padding:10px;border:0;border-radius:10px;background:var(--sig);font:inherit;font-weight:900;color:#17232b}
 .hub-entry-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .hub-entry-actions .go{width:100%;min-height:52px;margin:0;border-radius:14px;font-weight:900}
 .hub-secondary{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
@@ -642,6 +642,7 @@ var S = {
   mbook:["مرحباً، أرغب بحجز موعد يوم {d} الساعة {t}.{n}\nأرجو التأكيد.","שלום, אני מבקש לקבוע תור ליום {d} בשעה {t}.{n}\nאשמח לאישור.","Hello, I'd like to book a visit on {d} at {t}.{n}\nPlease confirm."],
   review:["قيّمنا على جوجل ⭐","דרגו אותנו בגוגל ⭐","Rate us on Google ⭐"],
   stock:["وصل حديثاً والمتوفر الآن","הגיע לאחרונה ובמלאי","New arrivals & in stock"],
+  viewmarket:["تصفح السوق بالكامل ←","לצפייה בכל החלקים ←","Browse the full marketplace →"],
   ask:["اسأل عنها","שאל עליו","Ask about it"],
   mstock:["مرحباً، أسأل عن: {t}","שלום, אני שואל לגבי: {t}","Hello, I'm asking about: {t}"],
   install:["📲 ثبّت التطبيق على هاتفك","📲 התקן את האפליקציה","📲 Install the app"],
@@ -908,7 +909,7 @@ function renderExtra() {
   if (CFG.badges.length) h += '<div class="badges">' + CFG.badges.map(function (b) { return '<span>✔ ' + esc(b[L]) + '</span>'; }).join('') + '</div>';
   var stockItems = CFG.stock.slice();
   if (stockItems.length && !stockItems.some(function (it) { var a = (it.t && it.t.ar) || it.name || ''; return a.indexOf('هيكل') > -1; })) stockItems.push({ t: { ar: 'قطع هيكل لأنواع كثيرة من السيارات', he: 'חלקי מרכב לסוגי רכבים רבים' }, available: true });
-  if (stockItems.length) h += '<div class="card stockc"><button type="button" class="hub-view-market" onclick="hubOpen(\'parts\')">تصفح السوق بالكامل ←</button>' + (CFG.stockImg ? '<img class="stkimg" src="' + esc(CFG.stockImg) + '" alt="" loading="lazy">' : '') + '<h3>' + tx('stock') + '</h3>' + stockItems.slice(0,4).map(function (it) { var nmAr = (it.t && it.t.ar) || it.name || ''; var nmHe = (it.t && it.t.he) || (nmAr.indexOf('بنزين') > -1 ? 'מנועי בנזין לסוגי רכבים רבים' : nmAr.indexOf('ديزل') > -1 ? 'מנועי דיזל לסוגי רכבים רבים' : nmAr.indexOf('نواقل') > -1 ? 'תיבות הילוכים לסוגי רכבים רבים' : nmAr.indexOf('هيكل') > -1 ? 'חלקי מרכב לסוגי רכבים רבים' : ''); return '<div class="stk">' + (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="lazy">' : '') + '<div><b>' + esc(nmAr) + '</b>' + (nmHe ? '<div dir="rtl">' + esc(nmHe) + '</div>' : '') + (it.price ? '<div>' + esc(it.price) + '</div>' : '') + '</div><span class="hub-mini-available">' + (it.available===false?'غير متوفر | לא זמין':'متوفر | זמין') + '</span></div>'; }).join('') + '</div>';
+  if (stockItems.length) h += '<div class="card stockc"><button type="button" class="hub-view-market" onclick="hubOpen(\'parts\')">' + tx('viewmarket') + '</button>' + (CFG.stockImg ? '<img class="stkimg" src="' + esc(CFG.stockImg) + '" alt="" loading="lazy">' : '') + '<h3>' + tx('stock') + '</h3>' + stockItems.slice(0,4).map(function (it) { var nmAr = (it.t && it.t.ar) || it.name || ''; var nmHe = (it.t && it.t.he) || (nmAr.indexOf('بنزين') > -1 ? 'מנועי בנזין לסוגי רכבים רבים' : nmAr.indexOf('ديزل') > -1 ? 'מנועי דיזל לסוגי רכבים רבים' : nmAr.indexOf('نواقل') > -1 ? 'תיבות הילוכים לסוגי רכבים רבים' : nmAr.indexOf('هيكل') > -1 ? 'חלקי מרכב לסוגי רכבים רבים' : ''); return '<div class="stk">' + (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="lazy">' : '') + '<div><b>' + esc(nmAr) + '</b>' + (nmHe ? '<div dir="rtl">' + esc(nmHe) + '</div>' : '') + (it.price ? '<div>' + esc(it.price) + '</div>' : '') + '</div><span class="hub-mini-available">' + (it.available===false?'غير متوفر | לא זמין':'متوفر | זמין') + '</span></div>'; }).join('') + '</div>';
   var st = isOpen(), info = '';
   if (CFG.name) info += '<h3>' + esc(CFG.name) + '</h3>';
   if (CFG.hours) info += '<p>' + tx('hrs') + ': ' + esc(CFG.hours.text[c]) + (st === null ? '' : ' — <span class="' + (st ? 'open' : 'closed') + '">' + tx(st ? 'open' : 'closed') + '</span>') + '</p>';
