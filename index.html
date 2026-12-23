@@ -292,6 +292,7 @@ input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--sig
 .hub-market-toolbar{padding:13px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0}
 .hub-market-toolbar input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
 .hub-market-toolbar input:focus{border-color:var(--sig);box-shadow:0 0 0 3px color-mix(in srgb,var(--sig) 18%,transparent)}
+.hub-search-wrap{position:relative}.hub-suggest{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}.hub-suggest-item{display:block;width:100%;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer}.hub-suggest-item:last-child{border-bottom:0}.hub-suggest-item:hover{background:var(--bg)}.hub-market-secondary{flex-wrap:wrap}.hub-nomatch-btn{margin-top:12px;padding:11px 18px;border:0;border-radius:11px;background:var(--sig);color:#17232b;font:inherit;font-weight:900;cursor:pointer}
 .hub-market-filters{display:flex;gap:7px;overflow-x:auto;padding:11px 1px 2px;scrollbar-width:thin}
 .hub-filter-chip{white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:12px;font-weight:800}
 .hub-filter-chip.active{background:var(--sig);border-color:var(--sig);color:#14212b}
@@ -1248,6 +1249,17 @@ var HUB = {
   askPart:['اطلب هذه القطعة','הזמן חלק זה','Request this part'],
   noMatch:['لا توجد قطع تطابق بحثك حالياً.','לא נמצאו חלקים התואמים לחיפוש.','No parts match your search.'],
   notFound:['لم تجد ما تريد؟ اطلب قطعة خاصة عبر واتساب','לא מצאת? בקש חלק מיוחד בוואטסאפ','Can’t find it? Request a special part on WhatsApp'],
+  quickBtn:['طلب سريع ⚡','בקשה מהירה ⚡','Quick request ⚡'],
+  quickTitle:['طلب سريع','בקשה מהירה','Quick request'],
+  quickSub:['ثلاث خانات بس، وبنكمل على واتساب.','שלושה שדות בלבד, וממשיכים בוואטסאפ.','Just three fields, then we continue on WhatsApp.'],
+  quickPartLabel:['شو القطعة؟','איזה חלק?','Which part?'],
+  quickCarLabel:['موديل السيارة وسنتها','דגם הרכב והשנה','Car model and year'],
+  quickCarPh:['مثال: مازدا 3 2018','לדוגמה: מאזדה 3 2018','Example: Mazda 3 2018'],
+  quickPartError:['اكتب اسم القطعة من فضلك.','נא לכתוב את שם החלק.','Please write the part name.'],
+  quickCarError:['اكتب موديل السيارة وسنتها من فضلك.','נא לכתוב את דגם הרכב והשנה.','Please write the car model and year.'],
+  quickSubmit:['إرسال عبر واتساب','שליחה בוואטסאפ','Send via WhatsApp'],
+  quickOpened:['تم تجهيز طلبك وفتح واتساب. أرسل الرسالة لإتمام الطلب.','הבקשה הוכנה ונפתח וואטסאפ. שלח את ההודעה להשלמת הבקשה.','Your request is ready and WhatsApp opened. Send the message to complete it.'],
+  requestSearch:['اطلبها وبنبحثلك عنها','בקש אותה ונחפש עבורך','Request it and we will search for you'],
   repairIntro:['اختر نوع الخدمة التي تحتاجها، وسنستقبل طلبك مباشرة عبر واتساب.','בחר את השירות הדרוש ונקבל את בקשתך ישירות בוואטסאפ.','Choose the service you need and send your request directly on WhatsApp.'],
   askService:['اطلب الخدمة','בקש שירות','Request service'],
   serviceMechanical:['ميكانيك المحرك','מכונאות מנוע','Engine mechanics'],
@@ -1392,18 +1404,83 @@ function marketNameHe(n){if(/[\u0590-\u05FF]/.test(String(n||'')))return '';var 
 var r=[["ناقل حركة ( جير )","תיבת הילוכים"],["طبون امامي","פגוש קדמי"],["طمبون امامي","פגוש קדמי"],["صدام امامي","פגוש קדמי"],["صدام خلفي","פגוש אחורי"],["غماز خلفي","פנס אחורי"],["ضواو خلفي","פנסים אחוריים"],["ضو خلفي","פנס אחורי"],["ضو امامي","פנס קדמי"],["ضوء امامي","פנס קדמי"],["صوء امامي","פנס קדמי"],["فانوس امامي","פנס קדמי"],["بطانة مطور","מגן מנוע"],["بطانة عجل","בטנת גלגל"],["محرك بنزين","מנוע בנזין"],["محرك ديزل","מנוע דיזל"],["محرك","מנוע"],["جير","תיבת הילוכים"],["مراي","מראה"],["بطارية","מצבר"],["زيت محرك نوع","שמן מנוע"],["زيت","שמן"],["كشافات","פנסי ערפל"],["قطع بوز كامل","חלק קדמי מלא"],["بوز","חלק קדמי"],["غماز","פנס"],["طبون","פגוש"],["امبير","Ah"],["قوة",""],["موديل",""],["فما فوق","+"] ,
 ["ايونيك","איוניק"],["ايونك","איוניק"],["هيونداي","יונדאי"],["هونداي","יונדאי"],["مازدا","מאזדה"],["تويوتا كورولا","טויוטה קורולה"],["كورولا","קורולה"],["لاند كروزر","לנד קרוזר"],["كيا نيرو","קיה נירו"],["كيا بيكانتو","קיה פיקנטו"],["كيا ريو","קיה ריו"],["النترا","אלנטרה"],["متسوبيشي اوتلاندر","מיצובישי אאוטלנדר"],["ميتسوبيشي لانسر","מיצובישי לנסר"],["رينوه كانجو","רנו קנגו"],["رينوه كليو","רנו קליאו"],["رينوه فلونس","רנו פלואנס"],["شفرليت ماليبو","שברולט מאליבו"],["شفرليت اورلندو","שברולט אורלנדו"],["شفرليت كروز","שברולט קרוז"],["شفرليت سبارك","שברולט ספארק"],["ستروين بيكاسو","סיטרואן פיקאסו"],["ستروين","סיטרואן"],["سكودا يتي","סקודה יטי"],["فولفو","וולוו"],["رانج روفر","ריינג' רובר"],["بيجو","פיג'ו"],["اوريوس","אוריס"],["توسان","טוסון"],["سوزوكي بلينو","סוזוקי בלנו"],["فولكس فاجن","פולקסווגן"],["فولكسفاجن","פולקסווגן"],["فيات","פיאט"],["بونتو","פונטו"],["نيسان قشقاي","ניסאן קשקאי"],["نيسان ميكرا","ניסאן מיקרה"],["هوندا جاز","הונדה ג'אז"],["هوندا سفك","הונדה סיוויק"],["سوبارو امبريزا","סובארו אימפרזה"],["سوبارو","סובארו"],["اوبل","אופל"],["سيات","סיאט"],["ديمكس","D-Max"],["بودي اوتلندر","אאוטלנדר על המרכב"],["كاسترول","Castrol"],["اوبك","Opec"],["كوارتا","Quarta"],["هايدروديك","Hydrodec"],["وولف","Wolf"],["تيربو","טורבו"],["سلندر","צילינדרים"],["من",""],["لرينوه","רנו"]];
 var t=String(n||'').trim();if(m[t])return m[t];var o=t;r.forEach(function(x){o=o.split(x[0]).join(x[1]);});return /[\u0590-\u05FF]/.test(o)?o.replace(/\s+/g,' ').trim():'';}
+function marketSearchNorm(v){return String(normalizeDigits(v||'')).toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[֑-ׇֽֿׁׂׅׄ]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ').replace(/[^0-9a-z\u0590-\u05FF\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim();}
+var MARKET_SYNONYMS=[
+ ['مراية','مرآة','مرايا','مراي','מראה','mirror'],['ضوء','أضواء','كشاف','فانوس','فوانيس','شمعة','פנס','headlight','headlamp'],
+ ['صدام','طمبون','طبون','اكصدام','מגן','פגוש','bumper'],['شبك','גריל','grille','grill'],
+ ['محرك','ماتور','موتور','مكينة','מנוע','engine'],['جير','قير','ناقل','גיר','תיבת הילוכים','gearbox','transmission'],
+ ['سبويلر','ספוילר','spoiler'],['رفرف','כנף','fender'],['باب','أبواب','דלת','door'],
+ ['غطاء محرك','كبوت','מכסה מנוע','hood','bonnet'],['بطارية','מצבר','battery'],['إطار','كاوتشوك','צמיג','tyre','tire'],
+ ['جنط','גאנט','חישוק','rim','wheel'],['غماز','איתות','indicator'],['زجاج','قزاز','שמשה','glass','windshield'],
+ ['مقعد','كرسي','מושב','כיסא','seat'],['دينمو','دينامو','אלטרנטור','alternator'],['كمبريسور','מדחס','compressor'],
+ ['رديتر','רדיאטור','radiator'],['فرامل','بريك','בלמים','brake'],['عادم','اكزوز','אגזוז','exhaust'],
+ ['دركسيون','הגה','steering'],['حساس','חיישן','sensor'],['كمبيوتر','מחשב','computer','ecu'],
+ ['طرمبة','משאבה','pump'],['فلتر','מסנן','filter'],['بواجي','מצתים','spark plug'],['كلتش','מצמד','clutch'],
+ ['مروحة','מאוורר','fan'],['سلف','סטרטר','starter'],['لمبة','נורה','bulb'],['غطاء','מכסה','cover'],
+ ['قاعدة','תושבת','mount','bracket'],['مقص','משולש','control arm'],['بطانة','בטנה','liner'],
+ ['شاشة','מסך','screen','display'],['كاميرا','מצלמה','camera'],['ايرباج','כרית אוויר','airbag'],
+ ['مفتاح','מפתח','key'],['قفل','מנעול','lock'],['مقبض','ידית','handle'],['برغي','בורג','screw','bolt'],
+ ['خرطوم','צינור','hose'],['سلك','כבל','cable'],['فيشة','מחבר','connector','plug'],
+ ['يمين','ימין','right'],['شمال','يسار','שמאל','left'],['أمامي','קדמי','front'],['خلفي','אחורי','rear'],
+ ['جديد','חדש','new'],['مستعمل','משומש','used'],
+ ['مازدا','מאזדה','mazda'],['هيونداي','هونداي','יונדאי','hyundai'],['تويوتا','טויוטה','toyota'],
+ ['كيا','קיה','kia'],['سكودا','סקודה','skoda'],['نيسان','ניסאן','nissan'],['رينو','רנו','renault'],
+ ['فورد','פורד','ford'],['هوندا','הונדה','honda'],['مرسيدس','מרצדס','mercedes'],['بي ام','במוו','bmw'],
+ ['اودي','אאודי','audi'],['فولكسفاجن','פולקסווגן','volkswagen'],['شيفروليه','שברולט','chevrolet'],
+ ['ميتسوبيشي','מיצובישי','mitsubishi'],['سوزوكي','סוזוקי','suzuki'],['بيجو','פיגו','peugeot'],
+ ['سيتروين','סיטרואן','citroen'],['اوبل','אופל','opel'],['فيات','פיאט','fiat'],['جيب','גיפ','jeep']
+].map(function(g){return g.map(marketSearchNorm);});
+function marketExpandSearch(text){var n=marketSearchNorm(text),out=n;MARKET_SYNONYMS.forEach(function(g){var hit=g.some(function(t){return t&&n.indexOf(t)>-1;});if(hit)out+=' '+g.join(' ');});return out;}
+function marketQueryTokens(q){return marketSearchNorm(q).split(' ').filter(function(t){return !!t;});}
+function hubOpenQuickForm(prefill){
+ var old=document.getElementById('hubQuickForm');if(old)old.remove();
+ var oldOrder=document.getElementById('hubOrderForm');if(oldOrder)oldOrder.remove();
+ var box=document.createElement('form');box.id='hubQuickForm';box.className='hub-request-form';box.noValidate=true;
+ box.innerHTML='<h3>'+ht('quickTitle')+'</h3><p>'+ht('quickSub')+'</p>'
+ +'<label>'+ht('quickPartLabel')+'<input id="hubQuickPartInput" maxlength="120" required aria-describedby="hubQuickPartInputError" value="'+hubEsc(prefill||'')+'"><span class="hub-field-error" id="hubQuickPartInputError" hidden></span></label>'
+ +'<label>'+ht('quickCarLabel')+'<input id="hubQuickCar" maxlength="120" required placeholder="'+ht('quickCarPh')+'" aria-describedby="hubQuickCarError"><span class="hub-field-error" id="hubQuickCarError" hidden></span></label>'
+ +'<label>'+ht('orderPhone')+'<input id="hubQuickPhone" type="tel" maxlength="30" required inputmode="tel" autocomplete="tel" aria-describedby="hubQuickPhoneError"><span class="hub-field-error" id="hubQuickPhoneError" hidden></span></label>'
+ +'<div id="hubQuickStatus" class="hub-request-status" hidden></div>'
+ +'<div class="hub-form-grid"><button type="submit">'+ht('quickSubmit')+'</button><button type="button" class="hub-cancel" id="hubQuickCancel">'+ht('orderCancel')+'</button></div>';
+ var anchor=document.querySelector('.hub-market-secondary');
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor.nextSibling);else $('hubContent').appendChild(box);
+ box.scrollIntoView({behavior:'smooth',block:'center'});
+ $('hubQuickCancel').onclick=function(){box.remove();};
+ function clearErr(id){var f=$(id),err=$(id+'Error');if(f)f.removeAttribute('aria-invalid');if(err){err.hidden=true;err.textContent='';}}
+ function showErr(id,labelKey,errorKey){var f=$(id),err=$(id+'Error'),st=$('hubQuickStatus');if(f)f.setAttribute('aria-invalid','true');if(err){err.textContent=ht(errorKey);err.hidden=false;}st.hidden=false;st.className='hub-request-status error';st.textContent=ht('orderFixField')+ht(labelKey)+'.';if(f){f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){f.focus({preventScroll:true});},250);}}
+ ['hubQuickPartInput','hubQuickCar','hubQuickPhone'].forEach(function(id){$(id).addEventListener('input',function(){clearErr(id);});});
+ box.onsubmit=function(e){
+  e.preventDefault();
+  var part=$('hubQuickPartInput').value.trim(),car=$('hubQuickCar').value.trim(),phone=normalizeDigits($('hubQuickPhone').value).trim();
+  $('hubQuickPhone').value=phone;
+  ['hubQuickPartInput','hubQuickCar','hubQuickPhone'].forEach(clearErr);
+  if(part.length<2){showErr('hubQuickPartInput','quickPartLabel','quickPartError');return;}
+  if(!car){showErr('hubQuickCar','quickCarLabel','quickCarError');return;}
+  var digits=phoneDigits(phone).length;
+  if(!/^\+?[0-9\s()\-]+$/.test(phone)||digits<9||digits>15){showErr('hubQuickPhone','orderPhone','orderPhoneError');return;}
+  var msg=(L===0?'طلب سريع من AutoMine\nالقطعة: ':L===1?'בקשה מהירה מ-AutoMine\nהחלק: ':'Quick request from AutoMine\nPart: ')+part
+   +(L===0?'\nموديل السيارة وسنتها: ':L===1?'\nדגם הרכב והשנה: ':'\nCar model and year: ')+car
+   +(L===0?'\nرقم الهاتف: ':L===1?'\nטלפון: ':'\nPhone: ')+phone;
+  window.open('https://wa.me/'+phoneDigits(PHONE)+'?text='+encodeURIComponent(msg),'_blank');
+  var st=$('hubQuickStatus');st.hidden=false;st.className='hub-request-status ok';st.textContent=ht('quickOpened');
+ };
+ setTimeout(function(){var f=$(prefill?'hubQuickCar':'hubQuickPartInput');if(f)f.focus({preventScroll:true});},350);
+}
 function renderSupabaseMarket(stock){
- var cards=stock.map(function(it,i){var nm=it.name||'قطعة غيار',cat=it.category||'عام',available=it.available!==false,search=(nm+' '+cat+' '+(it.desc||'')).toLowerCase();
+ var cards=stock.map(function(it,i){var nm=it.name||'قطعة غيار',cat=it.category||'عام',available=it.available!==false,search=marketExpandSearch(nm+' '+cat+' '+(it.desc||'')+' '+(marketNameHe(nm)||'')+' '+(marketDescHe(it.desc)||''));
   return '<article class="hub-product-card" data-product-card data-category="'+hubEsc(cat)+'" data-available="'+(available?'1':'0')+'" data-new="'+(it.isNew?'1':'0')+'" data-search="'+hubEsc(search)+'">'+(it.img?'<img class="hub-product-image" src="'+hubEsc(it.img)+'" alt="'+hubEsc(nm)+'" loading="lazy">':'<div class="hub-product-placeholder">⚙️</div>')+'<div class="hub-product-info"><span class="hub-stock-status '+(available?'is-available':'is-unavailable')+'">'+(available?ht('available'):marketText('unavailable'))+'</span><b>'+hubEsc(nm)+(marketNameHe(nm)?'<br><span dir="rtl">'+hubEsc(marketNameHe(nm))+'</span>':'')+'</b>'+(it.desc?'<p>'+hubEsc(it.desc)+(marketDescHe(it.desc)?'<br><span dir="rtl">'+hubEsc(marketDescHe(it.desc))+'</span>':'')+'</p>':'')+(it.price?'<strong class="hub-product-price">'+hubEsc(it.price)+'</strong>':'<span class="hub-price-note">'+marketText('priceAsk')+'</span>')+'<small>'+hubEsc(it.condition)+(it.condition==='جديد'?' | חדש':it.condition==='مستعمل'?' | משומש':'')+'</small><button type="button" class="hub-product-cta" data-product-order="'+i+'" '+(!available?'disabled':'')+'>'+ht('askPart')+'</button></div></article>';
  }).join('');
  var categories=[{id:'all',label:ht('allParts')},{id:'available',label:ht('availableNow')},{id:'new',label:ht('newArrivals')}].concat(MARKET_CATEGORIES.map(function(c){return {id:c.id,label:c.t[L]};}));
  var dynamic=[];stock.forEach(function(it){var c=String(it.category||'').trim();if(c&&!MARKET_CATEGORIES.some(function(mc){return marketCategoryMatch(it,mc);})&&!dynamic.some(function(x){return marketNorm(x)===marketNorm(c);}))dynamic.push(c);});
  dynamic.forEach(function(c){var match=MARKET_CATEGORIES.filter(function(mc){return marketNorm(c)===marketNorm(mc.t[0])||marketNorm(c)===marketNorm(mc.t[1])||marketNorm(c)===marketNorm(mc.t[2]);})[0];categories.push({id:'dynamic:'+c,label:match?match.t[L]:c});});
- $('hubContent').innerHTML='<div class="hub-market-toolbar"><input id="hubPartSearch" type="search" placeholder="'+ht('marketSearch')+'" aria-label="'+ht('marketSearch')+'"><div class="hub-market-filters">'+categories.map(function(c,i){return '<button type="button" class="hub-filter-chip '+(i===0?'active':'')+'" data-part-filter="'+hubEsc(c.id)+'">'+hubEsc(c.label)+'</button>';}).join('')+'</div></div>'+'<div class="hub-market-secondary"><span>'+ht('notFound')+'</span><button type="button" id="hubSpecialPart">'+marketText('special')+'</button></div>'+'<div class="hub-market-heading"><div><h3>'+ht('availableNow')+'</h3><p>'+marketText('marketHint')+'</p></div><span class="hub-count">'+stock.length+' '+marketText('piece')+'</span></div>'+(cards?'<div class="hub-product-grid" id="hubProductGrid">'+cards+'</div><div class="hub-empty-market" id="hubMarketNoMatch" hidden>'+marketText('emptyTitle')+'</div>':'<div class="hub-empty-market"><div>🛒</div><b>'+marketText('stockEmpty')+'</b><p>'+marketText('emptySub')+'</p></div>');
- var active='all';function filter(){var q=($('hubPartSearch').value||'').trim().toLowerCase();document.querySelectorAll('[data-product-card]').forEach(function(card,i){var it=stock[i],okCat=active==='all'||(active==='available'?card.dataset.available==='1':active==='new'?card.dataset.new==='1':active.indexOf('dynamic:')===0?marketNorm(card.dataset.category)===marketNorm(active.slice(8)):MARKET_CATEGORIES.some(function(mc){return mc.id===active&&marketCategoryMatch(it,mc);}));var okText=!q||card.dataset.search.indexOf(q)>-1;card.hidden=!(okCat&&okText);});var noMatch=$('hubMarketNoMatch');if(noMatch)noMatch.hidden=Array.prototype.some.call(document.querySelectorAll('[data-product-card]'),function(card){return !card.hidden;});}
- $('hubPartSearch').addEventListener('input',filter);document.querySelectorAll('[data-part-filter]').forEach(function(b){b.addEventListener('click',function(){active=b.dataset.partFilter;document.querySelectorAll('[data-part-filter]').forEach(function(x){x.classList.toggle('active',x===b);});filter();});});
+ $('hubContent').innerHTML='<div class="hub-market-toolbar"><div class="hub-search-wrap"><input id="hubPartSearch" type="search" autocomplete="off" placeholder="'+ht('marketSearch')+'" aria-label="'+ht('marketSearch')+'"><div id="hubSuggest" class="hub-suggest" hidden></div></div><div class="hub-market-filters">'+categories.map(function(c,i){return '<button type="button" class="hub-filter-chip '+(i===0?'active':'')+'" data-part-filter="'+hubEsc(c.id)+'">'+hubEsc(c.label)+'</button>';}).join('')+'</div></div>'+'<div class="hub-market-secondary"><span>'+ht('notFound')+'</span><button type="button" id="hubSpecialPart">'+marketText('special')+'</button><button type="button" id="hubQuickPart">'+ht('quickBtn')+'</button></div>'+'<div class="hub-market-heading"><div><h3>'+ht('availableNow')+'</h3><p>'+marketText('marketHint')+'</p></div><span class="hub-count">'+stock.length+' '+marketText('piece')+'</span></div>'+(cards?'<div class="hub-product-grid" id="hubProductGrid">'+cards+'</div><div class="hub-empty-market" id="hubMarketNoMatch" hidden><div>'+marketText('emptyTitle')+'</div><button type="button" id="hubNoMatchRequest" class="hub-nomatch-btn">'+ht('requestSearch')+'</button></div>':'<div class="hub-empty-market"><div>🛒</div><b>'+marketText('stockEmpty')+'</b><p>'+marketText('emptySub')+'</p></div>');
+ var active='all';function filter(){var tokens=marketQueryTokens($('hubPartSearch').value||'');document.querySelectorAll('[data-product-card]').forEach(function(card,i){var it=stock[i],okCat=active==='all'||(active==='available'?card.dataset.available==='1':active==='new'?card.dataset.new==='1':active.indexOf('dynamic:')===0?marketNorm(card.dataset.category)===marketNorm(active.slice(8)):MARKET_CATEGORIES.some(function(mc){return mc.id===active&&marketCategoryMatch(it,mc);}));var okText=tokens.every(function(t){return card.dataset.search.indexOf(t)>-1;});card.hidden=!(okCat&&okText);});var noMatch=$('hubMarketNoMatch');if(noMatch)noMatch.hidden=Array.prototype.some.call(document.querySelectorAll('[data-product-card]'),function(card){return !card.hidden;});}
+ function updateSuggest(){var box=$('hubSuggest'),tokens=marketQueryTokens($('hubPartSearch').value||'');if(!tokens.length){box.hidden=true;box.innerHTML='';return;}var seen={},items=[];stock.forEach(function(it){if(items.length>=6||seen[it.name])return;var hay=marketExpandSearch((it.name||'')+' '+(it.category||'')+' '+(it.desc||'')+' '+(marketNameHe(it.name)||''));if(tokens.every(function(t){return hay.indexOf(t)>-1;})){seen[it.name]=1;items.push(it.name);}});if(!items.length){box.hidden=true;box.innerHTML='';return;}box.innerHTML=items.map(function(n){return '<button type="button" class="hub-suggest-item">'+hubEsc(n)+'</button>';}).join('');box.hidden=false;box.querySelectorAll('.hub-suggest-item').forEach(function(b){b.addEventListener('click',function(){$('hubPartSearch').value=b.textContent;box.hidden=true;box.innerHTML='';filter();});});}
+ $('hubPartSearch').addEventListener('input',function(){filter();updateSuggest();});document.querySelectorAll('[data-part-filter]').forEach(function(b){b.addEventListener('click',function(){active=b.dataset.partFilter;document.querySelectorAll('[data-part-filter]').forEach(function(x){x.classList.toggle('active',x===b);});filter();});});
  document.querySelectorAll('[data-product-order]').forEach(function(b){b.addEventListener('click',function(){var it=stock[+b.dataset.productOrder];hubOpenOrderForm({request_type:'part',item_name:it.name,category:it.category,product_id:it.id,listed_price:it.price,condition:it.condition});});});
  $('hubSpecialPart').addEventListener('click',function(){hubOpenOrderForm({request_type:'part',item_name:L===0?'قطعة خاصة غير موجودة في السوق':L===1?'חלק מיוחד שאינו מופיע בשוק':'Special part not listed in the market',category:L===0?'طلب خاص':L===1?'בקשה מיוחדת':'Special request'});});
+ $('hubQuickPart').addEventListener('click',function(){hubOpenQuickForm('');});
+ var noMatchBtn=$('hubNoMatchRequest');if(noMatchBtn)noMatchBtn.addEventListener('click',function(){hubOpenQuickForm($('hubPartSearch').value.trim());});
 }
 function hubRepair(){
  var services=[['🔧','serviceMechanical'],['⚡','serviceElectrical'],['🛢️','serviceOil'],['🛑','serviceBrakes'],['🛞','serviceTires'],['❄️','serviceAC'],['🚘','serviceBody'],['🚛','serviceTow'],['🧰','serviceGeneral']];
