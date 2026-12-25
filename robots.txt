@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /Carhelp/
+Disallow: /Carhelp/admin.html
+
+Sitemap: https://salehjbrr-crypto.github.io/Carhelp/sitemap.xml
